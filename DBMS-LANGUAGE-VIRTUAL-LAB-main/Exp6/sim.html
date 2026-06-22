@@ -1,0 +1,253 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Query Simulator</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f172a,#1e3a8a);
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    background:white;
+    width:800px;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1{
+    text-align:center;
+    color:#2563eb;
+}
+
+.input-box{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:20px 0;
+}
+
+select{
+    padding:10px;
+    width:260px;
+    font-size:16px;
+    border:2px solid #2563eb;
+    border-radius:10px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.code{
+    background:#111827;
+    color:#22c55e;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+    font-family:monospace;
+    white-space:pre;
+}
+
+#steps{
+    margin-top:20px;
+}
+
+.step{
+    background:#eff6ff;
+    padding:10px;
+    margin:8px 0;
+    border-left:5px solid #2563eb;
+    border-radius:8px;
+    animation:fade .4s ease;
+}
+
+.result{
+    margin-top:20px;
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+    color:green;
+}
+
+table.output-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+    font-size:14px;
+}
+
+table.output-table th{
+    background:#2563eb;
+    color:white;
+    padding:8px;
+    text-align:left;
+}
+
+table.output-table td{
+    border:1px solid #ccc;
+    padding:8px;
+}
+
+table.output-table tr:nth-child(even){
+    background:#f0f6ff;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🗄️ SQL Query Simulator</h1>
+
+<div class="input-box">
+    <select id="queryType">
+        <option value="select_all">SELECT * FROM Student</option>
+        <option value="where">SELECT WHERE Marks &gt; 75</option>
+        <option value="order_by">SELECT ORDER BY Marks DESC</option>
+        <option value="group_by">GROUP BY Department + COUNT</option>
+        <option value="aggregate">Aggregate Functions (AVG, MAX, MIN)</option>
+    </select>
+    <button onclick="simulate()">Run Query</button>
+</div>
+
+<div class="code" id="queryDisplay">-- Select a query type and click Run Query</div>
+
+<div id="steps"></div>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+// Sample dataset
+const students = [
+    { RollNo: 1, Name: "Alice",   Dept: "CS",   Age: 20, Marks: 88.5 },
+    { RollNo: 2, Name: "Bob",     Dept: "EC",   Age: 22, Marks: 72.0 },
+    { RollNo: 3, Name: "Carol",   Dept: "CS",   Age: 21, Marks: 91.0 },
+    { RollNo: 4, Name: "David",   Dept: "ME",   Age: 20, Marks: 65.5 },
+    { RollNo: 5, Name: "Eva",     Dept: "EC",   Age: 23, Marks: 78.0 },
+    { RollNo: 6, Name: "Frank",   Dept: "CS",   Age: 21, Marks: 55.0 },
+    { RollNo: 7, Name: "Grace",   Dept: "ME",   Age: 22, Marks: 82.0 },
+];
+
+function buildTable(rows, cols) {
+    if (!rows.length) return "<em>No rows returned.</em>";
+    let h = "<table class='output-table'><tr>";
+    cols.forEach(c => h += `<th>${c}</th>`);
+    h += "</tr>";
+    rows.forEach(r => {
+        h += "<tr>";
+        cols.forEach(c => h += `<td>${r[c] !== undefined ? r[c] : ""}</td>`);
+        h += "</tr>";
+    });
+    h += "</table>";
+    return h;
+}
+
+function simulate() {
+    const type = document.getElementById("queryType").value;
+    const stepsDiv = document.getElementById("steps");
+    const resultDiv = document.getElementById("result");
+    const queryDisplay = document.getElementById("queryDisplay");
+
+    stepsDiv.innerHTML = "";
+    resultDiv.innerHTML = "";
+
+    if (type === "select_all") {
+        queryDisplay.textContent = "SELECT * FROM Student;";
+        stepsDiv.innerHTML += `<div class="step">Step 1: Access the Student table (7 rows).</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 2: No WHERE clause — all rows are included.</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 3: Return all columns for every row.</div>`;
+        resultDiv.innerHTML = "Result (" + students.length + " rows):<br>" +
+            buildTable(students, ["RollNo","Name","Dept","Age","Marks"]);
+    }
+    else if (type === "where") {
+        queryDisplay.textContent = "SELECT RollNo, Name, Marks\nFROM Student\nWHERE Marks > 75;";
+        const filtered = students.filter(s => s.Marks > 75);
+        stepsDiv.innerHTML += `<div class="step">Step 1: Access the Student table.</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 2: Apply WHERE condition — Marks &gt; 75.</div>`;
+        students.forEach(s => {
+            const pass = s.Marks > 75;
+            stepsDiv.innerHTML += `<div class="step">${s.Name}: Marks=${s.Marks} → ${pass ? "✅ Included" : "❌ Excluded"}</div>`;
+        });
+        stepsDiv.innerHTML += `<div class="step">Step 3: Return matching rows (${filtered.length} found).</div>`;
+        resultDiv.innerHTML = "Result (" + filtered.length + " rows):<br>" +
+            buildTable(filtered, ["RollNo","Name","Marks"]);
+    }
+    else if (type === "order_by") {
+        queryDisplay.textContent = "SELECT RollNo, Name, Marks\nFROM Student\nORDER BY Marks DESC;";
+        const sorted = [...students].sort((a,b) => b.Marks - a.Marks);
+        stepsDiv.innerHTML += `<div class="step">Step 1: Access the Student table (all rows).</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 2: Sort rows by Marks in Descending order.</div>`;
+        sorted.forEach((s,i) => {
+            stepsDiv.innerHTML += `<div class="step">Rank ${i+1}: ${s.Name} — Marks = ${s.Marks}</div>`;
+        });
+        resultDiv.innerHTML = "Result (sorted by Marks DESC):<br>" +
+            buildTable(sorted, ["RollNo","Name","Marks"]);
+    }
+    else if (type === "group_by") {
+        queryDisplay.textContent = "SELECT Dept, COUNT(*) AS Total\nFROM Student\nGROUP BY Dept;";
+        const groups = {};
+        stepsDiv.innerHTML += `<div class="step">Step 1: Access the Student table.</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 2: Group rows by the Dept column.</div>`;
+        students.forEach(s => {
+            groups[s.Dept] = (groups[s.Dept] || 0) + 1;
+            stepsDiv.innerHTML += `<div class="step">${s.Name} → Dept: ${s.Dept}</div>`;
+        });
+        stepsDiv.innerHTML += `<div class="step">Step 3: Count rows in each group.</div>`;
+        const groupRows = Object.keys(groups).map(d => ({ Dept: d, Total: groups[d] }));
+        resultDiv.innerHTML = "Result (GROUP BY Dept):<br>" +
+            buildTable(groupRows, ["Dept","Total"]);
+    }
+    else if (type === "aggregate") {
+        queryDisplay.textContent = "SELECT AVG(Marks) AS AvgMarks,\n       MAX(Marks) AS MaxMarks,\n       MIN(Marks) AS MinMarks\nFROM Student;";
+        const marks = students.map(s => s.Marks);
+        const avg = (marks.reduce((a,b)=>a+b,0)/marks.length).toFixed(2);
+        const max = Math.max(...marks);
+        const min = Math.min(...marks);
+        stepsDiv.innerHTML += `<div class="step">Step 1: Access the Marks column for all 7 students.</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 2: AVG — Sum all marks (${marks.join(" + ")}) ÷ 7 = ${avg}</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 3: MAX — Highest mark in the table = ${max}</div>`;
+        stepsDiv.innerHTML += `<div class="step">Step 4: MIN — Lowest mark in the table = ${min}</div>`;
+        resultDiv.innerHTML = "Result:<br>" +
+            buildTable([{ AvgMarks: avg, MaxMarks: max, MinMarks: min }],
+                       ["AvgMarks","MaxMarks","MinMarks"]);
+    }
+}
+</script>
+
+</body>
+</html>

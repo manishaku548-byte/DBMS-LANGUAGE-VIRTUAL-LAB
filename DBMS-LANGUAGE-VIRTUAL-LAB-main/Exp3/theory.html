@@ -1,0 +1,180 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">Design an Entity-Relationship (ER) Diagram</h1>
+  </main>
+ <section class="theory-section">
+
+    <h1>Experiment 3: Design an Entity-Relationship (ER) Diagram</h1>
+
+    <h2>Introduction</h2>
+    <p>
+        An Entity-Relationship (ER) Diagram is a graphical representation of entities
+        and their relationships in a database. It was introduced by Peter Chen in 1976
+        and is widely used as a high-level conceptual data model to design databases
+        before implementation. ER diagrams help database designers understand the
+        structure and constraints of the data to be stored.
+    </p>
+
+    <h2>Objective</h2>
+    <ul>
+        <li>To understand the basic components of an ER diagram.</li>
+        <li>To learn how to identify entities, attributes, and relationships.</li>
+        <li>To design an ER diagram for a given real-world scenario.</li>
+        <li>To understand cardinality and participation constraints.</li>
+        <li>To model real-world problems into a conceptual database schema.</li>
+    </ul>
+
+    <h2>Theory</h2>
+    <p>
+        An ER diagram consists of the following main components:
+    </p>
+
+    <h3>1. Entity</h3>
+    <p>
+        An entity is a real-world object or concept that has an independent existence.
+        It is represented by a <strong>rectangle</strong> in an ER diagram.
+        Example: Student, Employee, Department.
+    </p>
+    <p>
+        A <strong>Weak Entity</strong> is an entity that cannot be uniquely identified
+        by its own attributes alone and depends on a strong entity. It is represented
+        by a <strong>double rectangle</strong>.
+    </p>
+
+    <h3>2. Attribute</h3>
+    <p>
+        An attribute is a property or characteristic of an entity. It is represented
+        by an <strong>ellipse (oval)</strong> in an ER diagram.
+    </p>
+    <ul>
+        <li><strong>Simple Attribute:</strong> Cannot be divided further. Example: Age.</li>
+        <li><strong>Composite Attribute:</strong> Can be divided into sub-parts. Example: Name → First Name, Last Name.</li>
+        <li><strong>Derived Attribute:</strong> Derived from another attribute. Represented by a dashed ellipse. Example: Age derived from Date of Birth.</li>
+        <li><strong>Multivalued Attribute:</strong> Can have multiple values. Represented by a double ellipse. Example: Phone Numbers.</li>
+        <li><strong>Key Attribute:</strong> Uniquely identifies an entity. Underlined in the ER diagram. Example: StudentID.</li>
+    </ul>
+
+    <h3>3. Relationship</h3>
+    <p>
+        A relationship represents an association between two or more entities.
+        It is represented by a <strong>diamond</strong> in an ER diagram.
+        Example: Student <em>enrolls in</em> Course.
+    </p>
+
+    <h3>4. Cardinality Constraints</h3>
+    <p>Cardinality defines the number of instances of one entity that can be associated with instances of another entity:</p>
+    <ul>
+        <li><strong>One-to-One (1:1):</strong> One entity instance is associated with one other entity instance.</li>
+        <li><strong>One-to-Many (1:N):</strong> One entity instance is associated with many instances of another entity.</li>
+        <li><strong>Many-to-Many (M:N):</strong> Many instances of one entity are associated with many instances of another.</li>
+    </ul>
+
+    <h3>5. Participation Constraints</h3>
+    <ul>
+        <li><strong>Total Participation:</strong> Every entity instance must participate in the relationship. Represented by a double line.</li>
+        <li><strong>Partial Participation:</strong> Not all entity instances need to participate. Represented by a single line.</li>
+    </ul>
+
+    <h2>ER Diagram Symbols Summary</h2>
+    <pre style="background:#f4f4f4;padding:15px;border-radius:10px;">
+  Rectangle         → Entity
+  Double Rectangle  → Weak Entity
+  Ellipse           → Attribute
+  Dashed Ellipse    → Derived Attribute
+  Double Ellipse    → Multivalued Attribute
+  Underlined Text   → Key Attribute
+  Diamond           → Relationship
+  Double Diamond    → Identifying Relationship
+  Lines             → Links between components
+    </pre>
+
+    <h2>Example Scenario: University Database</h2>
+    <p>
+        Consider a University with Students, Courses, and Professors.
+    </p>
+    <ul>
+        <li>A <strong>Student</strong> has attributes: StudentID (key), Name, DOB, Phone.</li>
+        <li>A <strong>Course</strong> has attributes: CourseID (key), CourseName, Credits.</li>
+        <li>A <strong>Professor</strong> has attributes: ProfID (key), Name, Department.</li>
+        <li>A Student <strong>enrolls in</strong> many Courses (M:N relationship).</li>
+        <li>A Professor <strong>teaches</strong> many Courses (1:N relationship).</li>
+    </ul>
+
+    <pre style="background:#f4f4f4;padding:15px;border-radius:10px;">
+  [Student] ----&lt;Enrolls In&gt;---- [Course]
+                                      |
+                               &lt;Teaches&gt;
+                                      |
+                               [Professor]
+    </pre>
+
+    <h2>Algorithm to Design an ER Diagram</h2>
+    <ol>
+        <li>Read and understand the given real-world scenario.</li>
+        <li>Identify all entities in the scenario.</li>
+        <li>Identify attributes for each entity and mark the key attribute.</li>
+        <li>Identify relationships between entities.</li>
+        <li>Determine cardinality (1:1, 1:N, M:N) for each relationship.</li>
+        <li>Determine participation constraints (total or partial).</li>
+        <li>Draw the ER diagram using standard symbols.</li>
+        <li>Verify the diagram against the scenario requirements.</li>
+    </ol>
+
+    <h2>Applications of ER Diagrams</h2>
+    <ul>
+        <li>Database Design and Modeling</li>
+        <li>Software Engineering and System Analysis</li>
+        <li>Business Process Modeling</li>
+        <li>Data Warehousing</li>
+        <li>Enterprise Resource Planning (ERP) Systems</li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>
+        ER diagrams provide a clear and structured way to model real-world data
+        and their relationships before translating them into a relational database.
+        Understanding ER diagram components is fundamental to good database design
+        and is the first step toward creating an efficient and well-structured database.
+    </p>
+
+</section>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li>
+        <li><a href=theory.html class="active">Theory</a></li>
+        <li><a href=quiz.html>Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li>
+        <li><a href=sim.html>Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li>
+        <li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

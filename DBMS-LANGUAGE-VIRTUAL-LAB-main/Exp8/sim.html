@@ -1,0 +1,284 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normalization Simulation</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: white;
+  color: #333;
+}
+
+.header {
+  background-color: #DC143C;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.main-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  padding: 20px;
+  justify-content: center;
+}
+
+.panel {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  background-color: #e9e9e9;
+  padding: 10px;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 1px solid #ccc;
+}
+
+.panel-body {
+  padding: 10px;
+  min-height: 150px;
+  overflow-x: auto;
+}
+
+.button-row {
+  margin-top: 10px;
+}
+
+button {
+  padding: 6px 12px;
+  margin-right: 6px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.start {
+  background-color: white;
+  border: 1px solid #ccc;
+}
+
+.next {
+  background-color: #5b9bd5;
+  color: white;
+}
+
+.reset {
+  background-color: #2e75b6;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.problem-panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.step-panel {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.result-panel {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+table, th, td {
+  border: 1px solid #ccc;
+}
+
+th, td {
+  padding: 6px 10px;
+  text-align: left;
+}
+
+th {
+  background-color: #f4f4f4;
+}
+
+#steps p {
+  padding: 5px;
+  margin: 2px 0;
+}
+
+#steps p:hover {
+  cursor: default;
+}
+
+#steps p.active {
+  background-color: lightyellow;
+  border-left: 4px solid orange;
+}
+
+.safe {
+  color: #1a7a1a;
+  font-weight: bold;
+}
+
+@media (max-width: 700px) {
+  .main-container {
+    grid-template-columns: 1fr;
+  }
+  .problem-panel, .step-panel, .result-panel {
+    grid-column: 1;
+  }
+  .step-panel { grid-row: 2; }
+  .result-panel { grid-row: 3; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Normalization Simulation (1NF &rarr; 2NF &rarr; 3NF &rarr; BCNF)</div>
+
+<div class="main-container">
+
+  <div class="panel problem-panel">
+    <div class="panel-header">Unnormalized Relation (UNF)</div>
+    <div class="panel-body" id="problemTable"></div>
+  </div>
+
+  <div class="panel step-panel">
+    <div class="panel-header">Normalization Steps</div>
+    <div class="panel-body" id="steps"></div>
+    <div class="button-row" style="padding:0 10px 10px 10px;">
+      <button class="start" onclick="start()">Start</button>
+      <button class="next" onclick="nextStep()">Next</button>
+      <button class="reset" onclick="resetSim()">Reset</button>
+    </div>
+  </div>
+
+  <div class="panel result-panel">
+    <div class="panel-header">Resulting Decomposition</div>
+    <div class="panel-body" id="result"></div>
+  </div>
+
+</div>
+
+<script>
+// Fixed example relation: StudentCourse(StudentID, CourseID, StudentName, CourseName, Instructor, Marks)
+// Functional Dependencies:
+// StudentID -> StudentName
+// CourseID -> CourseName, Instructor
+// StudentID, CourseID -> Marks
+// CourseName -> Instructor   (transitive: CourseID -> CourseName -> Instructor)
+
+const unfRows = [
+  ["S1", "C1, C2", "Asha", "DBMS, OS", "Rao, Mehta", "88, 91"],
+  ["S2", "C1", "Vikram", "DBMS", "Rao", "76"]
+];
+
+let steps = [], currentStep = 0;
+
+window.onload = () => {
+  document.querySelector(".next").disabled = true;
+  document.querySelector(".reset").disabled = true;
+  renderProblemTable();
+};
+
+function renderProblemTable() {
+  let h = `<table><tr><th>StudentID</th><th>CourseID</th><th>StudentName</th><th>CourseName</th><th>Instructor</th><th>Marks</th></tr>`;
+  unfRows.forEach(r => {
+    h += `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`;
+  });
+  h += `</table><p style="margin-top:8px;font-size:13px;color:#555;">CourseID and Marks repeat within a single StudentID row &mdash; this is a repeating group.</p>`;
+  document.getElementById("problemTable").innerHTML = h;
+}
+
+function start() {
+  steps = [];
+
+  steps.push("Step 0: Identify Functional Dependencies (FDs).");
+  steps.push("FD1: StudentID &rarr; StudentName");
+  steps.push("FD2: CourseID &rarr; CourseName, Instructor");
+  steps.push("FD3: StudentID, CourseID &rarr; Marks");
+  steps.push("FD4: CourseName &rarr; Instructor (transitive via CourseID)");
+
+  steps.push("Step 1: Convert to 1NF &mdash; remove repeating groups so each cell holds a single atomic value.");
+  steps.push("1NF Result: StudentCourse1NF(StudentID, CourseID, StudentName, CourseName, Instructor, Marks) &mdash; one row per (StudentID, CourseID) pair.");
+
+  steps.push("Step 2: Convert to 2NF &mdash; remove partial dependencies on the composite key (StudentID, CourseID).");
+  steps.push("StudentName depends only on StudentID (partial dependency) &rarr; move to a separate table.");
+  steps.push("CourseName and Instructor depend only on CourseID (partial dependency) &rarr; move to a separate table.");
+  steps.push("2NF Result: Student(StudentID, StudentName), Course(CourseID, CourseName, Instructor), Enrollment(StudentID, CourseID, Marks).");
+
+  steps.push("Step 3: Convert to 3NF &mdash; remove transitive dependencies among non-key attributes.");
+  steps.push("In Course(CourseID, CourseName, Instructor): Instructor depends on CourseName, not directly on CourseID &rarr; transitive dependency.");
+  steps.push("3NF Result: Course(CourseID, CourseName), CourseInstructor(CourseName, Instructor), Student(StudentID, StudentName), Enrollment(StudentID, CourseID, Marks).");
+
+  steps.push("Step 4: Check BCNF &mdash; for every FD X &rarr; Y, X must be a super key.");
+  steps.push("CourseName &rarr; Instructor: CourseName is a candidate key of CourseInstructor, so this FD satisfies BCNF.");
+  steps.push("All remaining tables have only their primary key as the determinant on the left side of every FD.");
+  steps.push("BCNF Result: All four relations &mdash; Student, Course, CourseInstructor, Enrollment &mdash; satisfy BCNF.");
+
+  steps.push("Normalization complete. The relation has been decomposed up to BCNF.");
+
+  currentStep = 0;
+  document.getElementById("steps").innerHTML = steps.map((s,i)=>`<pre id="step-${i}" style="white-space:pre-wrap;margin:0;font-family:inherit;">${s}</pre>`).join("");
+  document.getElementById("result").innerHTML = "";
+  document.querySelector(".start").disabled = true;
+  document.querySelector(".next").disabled = false;
+  document.querySelector(".reset").disabled = false;
+}
+
+function nextStep() {
+  if (currentStep >= steps.length) { alert("Completed."); return; }
+  document.getElementById(`step-${currentStep-1}`)?.classList.remove("active");
+  document.getElementById(`step-${currentStep}`).classList.add("active");
+
+  if (currentStep === steps.length - 1) {
+    document.getElementById("result").innerHTML = `
+      <table><tr><th>Relation</th><th>Attributes</th></tr>
+      <tr><td>Student</td><td>StudentID (PK), StudentName</td></tr>
+      <tr><td>Course</td><td>CourseID (PK), CourseName</td></tr>
+      <tr><td>CourseInstructor</td><td>CourseName (PK), Instructor</td></tr>
+      <tr><td>Enrollment</td><td>StudentID (PK, FK), CourseID (PK, FK), Marks</td></tr>
+      </table>
+      <p class="safe">All relations are now in BCNF &mdash; no partial, transitive, or repeating-group anomalies remain.</p>`;
+  }
+
+  currentStep++;
+  if (currentStep >= steps.length) document.querySelector(".next").disabled = true;
+}
+
+function resetSim() {
+  steps = [];
+  currentStep = 0;
+  document.getElementById("steps").innerHTML = "";
+  document.getElementById("result").innerHTML = "";
+  document.querySelector(".start").disabled = false;
+  document.querySelector(".next").disabled = true;
+  document.querySelector(".reset").disabled = true;
+  renderProblemTable();
+}
+</script>
+
+</body>
+</html>

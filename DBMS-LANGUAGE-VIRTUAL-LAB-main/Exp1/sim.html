@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS vs File System - Virtual DBMS Lab</title>
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body{ min-height:100vh; background:linear-gradient(135deg,#0f172a,#1e293b,#111827); padding:20px; }
+.card{ max-width:750px; margin:auto; padding:28px; border-radius:25px; background:rgba(255,255,255,0.05); backdrop-filter:blur(15px); box-shadow:0 0 40px rgba(0,255,255,.2); color:white; }
+h1{ color:#38bdf8; text-align:center; margin-bottom:6px; font-size:21px; }
+.subtitle{ color:#cbd5e1; text-align:center; margin-bottom:18px; font-size:13px; }
+.btn-row{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+button{ padding:10px 20px; border:none; border-radius:10px; font-size:13px; cursor:pointer; transition:.3s; }
+button:hover{ transform:scale(1.04); }
+.btn-start{ background:#06b6d4; color:white; }
+.btn-next{ background:#6366f1; color:white; }
+.btn-reset{ background:#ef4444; color:white; }
+button:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+.compare-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+.col-box{ border-radius:12px; padding:14px; }
+.col-fs{ background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); }
+.col-db{ background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); }
+.col-title{ font-weight:bold; margin-bottom:10px; font-size:14px; }
+.col-fs .col-title{ color:#fca5a5; }
+.col-db .col-title{ color:#86efac; }
+.row-item{ font-size:12px; padding:5px 8px; border-radius:6px; margin-bottom:5px; color:#e2e8f0; background:rgba(255,255,255,0.05); display:none; }
+.row-item.visible{ display:block; }
+.row-item.highlight{ background:rgba(250,204,21,0.2); color:#fde68a; }
+.feature-label{ background:rgba(99,102,241,0.2); border-radius:8px; padding:8px 12px; margin-bottom:14px; font-size:13px; color:#a5b4fc; text-align:center; }
+.steps-box{ background:rgba(255,255,255,0.06); border-radius:12px; padding:14px; font-size:12px; line-height:2; color:#e2e8f0; }
+.step-item{ padding:2px 0; }
+.active{ background:rgba(255,200,0,0.15); border-left:4px solid orange; padding-left:8px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🗄️ DBMS vs File System</h1>
+  <p class="subtitle">Virtual DBMS Lab — Feature-by-Feature Comparison</p>
+
+  <div class="btn-row">
+    <button class="btn-start" id="btnStart" onclick="startSim()">▶ Start</button>
+    <button class="btn-next"  id="btnNext"  onclick="nextStep()" disabled>⏭ Next</button>
+    <button class="btn-reset" id="btnReset" onclick="resetSim()" disabled>↺ Reset</button>
+  </div>
+
+  <div class="feature-label" id="featureLabel" style="display:none"></div>
+
+  <div class="compare-grid">
+    <div class="col-box col-fs">
+      <div class="col-title">📁 File System</div>
+      <div id="fs0" class="row-item">Data stored in separate files</div>
+      <div id="fs1" class="row-item">High data redundancy</div>
+      <div id="fs2" class="row-item">Data inconsistency may occur</div>
+      <div id="fs3" class="row-item">Limited security mechanisms</div>
+      <div id="fs4" class="row-item">No concurrent access support</div>
+      <div id="fs5" class="row-item">Manual backup and recovery</div>
+      <div id="fs6" class="row-item">No data independence</div>
+    </div>
+    <div class="col-box col-db">
+      <div class="col-title">🗃️ DBMS</div>
+      <div id="db0" class="row-item">Data stored in structured tables</div>
+      <div id="db1" class="row-item">Low / No redundancy</div>
+      <div id="db2" class="row-item">Data consistency maintained</div>
+      <div id="db3" class="row-item">Advanced security and access control</div>
+      <div id="db4" class="row-item">Full concurrency control</div>
+      <div id="db5" class="row-item">Built-in backup and recovery</div>
+      <div id="db6" class="row-item">Physical & logical data independence</div>
+    </div>
+  </div>
+
+  <div class="steps-box" id="stepsBox">Click Start to begin the comparison.</div>
+</div>
+
+<script>
+const features = [
+  { label: "Feature 1: Data Storage",        fs: "Data stored in separate flat files — no structure enforced.", db: "Data stored in organized tables with defined schema." },
+  { label: "Feature 2: Data Redundancy",      fs: "Same data repeated in multiple files — wastes storage.", db: "Normalization eliminates redundancy — each fact stored once." },
+  { label: "Feature 3: Data Consistency",     fs: "Updating one file may leave others outdated — inconsistency.", db: "DBMS enforces integrity constraints — consistency guaranteed." },
+  { label: "Feature 4: Security",             fs: "Basic OS-level file permissions only.", db: "Role-based access control, user authentication, audit logs." },
+  { label: "Feature 5: Concurrent Access",    fs: "Multiple users accessing same file can cause conflicts.", db: "Concurrency control (locking, MVCC) allows safe multi-user access." },
+  { label: "Feature 6: Backup & Recovery",    fs: "Manual backup required — no built-in crash recovery.", db: "Automatic backup, transaction logs, and crash recovery built-in." },
+  { label: "Feature 7: Data Independence",    fs: "Application code tightly coupled to file format.", db: "Physical and logical independence — change structure without affecting apps." },
+  { label: "✅ Comparison Complete!",          fs: "", db: "" }
+];
+
+let currentStep = 0;
+
+function startSim() {
+  currentStep = 0;
+  for(let i=0;i<7;i++){
+    document.getElementById(`fs${i}`).className='row-item';
+    document.getElementById(`db${i}`).className='row-item';
+  }
+  const stepsHTML = features.map((f,i) => `<div class="step-item" id="step-${i}">${f.label}</div>`).join('');
+  document.getElementById('stepsBox').innerHTML = stepsHTML;
+  document.getElementById('featureLabel').style.display = 'none';
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnReset').disabled = false;
+}
+
+function nextStep() {
+  if (currentStep >= features.length) return;
+  document.querySelectorAll('.step-item').forEach(d => d.classList.remove('active'));
+  document.getElementById(`step-${currentStep}`).classList.add('active');
+
+  const f = features[currentStep];
+  document.getElementById('featureLabel').style.display = 'block';
+  document.getElementById('featureLabel').textContent = f.label;
+
+  if (currentStep < 7) {
+    const fsEl = document.getElementById(`fs${currentStep}`);
+    const dbEl = document.getElementById(`db${currentStep}`);
+    fsEl.className = 'row-item visible highlight';
+    dbEl.className = 'row-item visible highlight';
+    // Make all previous visible but not highlighted
+    for(let i=0; i<currentStep; i++){
+      document.getElementById(`fs${i}`).className='row-item visible';
+      document.getElementById(`db${i}`).className='row-item visible';
+    }
+  }
+
+  currentStep++;
+  if (currentStep >= features.length) document.getElementById('btnNext').disabled = true;
+}
+
+function resetSim() {
+  currentStep = 0;
+  for(let i=0;i<7;i++){
+    document.getElementById(`fs${i}`).className='row-item';
+    document.getElementById(`db${i}`).className='row-item';
+  }
+  document.getElementById('featureLabel').style.display = 'none';
+  document.getElementById('stepsBox').innerHTML = 'Click Start to begin the comparison.';
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnNext').disabled = true;
+  document.getElementById('btnReset').disabled = true;
+}
+</script>
+</body>
+</html>

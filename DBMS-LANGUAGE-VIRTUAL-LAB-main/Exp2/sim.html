@@ -1,0 +1,287 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Schema Architecture Simulation</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  background: white;
+  color: #333;
+}
+
+.header {
+  background-color: #DC143C;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  font-size: 24px;
+  font-weight: bold;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.main-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  padding: 20px;
+  justify-content: center;
+}
+
+.panel {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-header {
+  background-color: #e9e9e9;
+  padding: 10px;
+  font-weight: bold;
+  text-align: center;
+  border-bottom: 1px solid #ccc;
+}
+
+.panel-body {
+  padding: 10px;
+  min-height: 150px;
+}
+
+.button-row {
+  margin-top: 10px;
+}
+
+button {
+  padding: 6px 12px;
+  margin-right: 6px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.start {
+  background-color: white;
+  border: 1px solid #ccc;
+}
+
+.next {
+  background-color: #5b9bd5;
+  color: white;
+}
+
+.reset {
+  background-color: #2e75b6;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.problem-panel {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.step-panel {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.result-panel {
+  grid-column: 1 / span 2;
+  grid-row: 2;
+}
+
+#steps p {
+  padding: 5px;
+  margin: 2px 0;
+}
+
+#steps p:hover {
+  cursor: default;
+}
+
+#steps p.active {
+  background-color: lightyellow;
+  border-left: 4px solid orange;
+}
+
+.diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.level-box {
+  width: 80%;
+  padding: 14px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  border: 2px solid #ccc;
+  background: #f4f4f4;
+  transition: all 0.3s ease;
+}
+
+.level-box.active {
+  background: lightyellow;
+  border-color: orange;
+  transform: scale(1.04);
+}
+
+.level-sub {
+  font-size: 12px;
+  font-weight: normal;
+  color: #555;
+  margin-top: 4px;
+}
+
+.arrow {
+  font-size: 18px;
+  color: #888;
+}
+
+@media (max-width: 700px) {
+  .main-container {
+    grid-template-columns: 1fr;
+  }
+  .problem-panel, .step-panel, .result-panel {
+    grid-column: 1;
+  }
+  .step-panel { grid-row: 2; }
+  .result-panel { grid-row: 3; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">Three Schema Architecture Walkthrough</div>
+
+<div class="main-container">
+
+  <div class="panel problem-panel">
+    <div class="panel-header">Architecture Diagram</div>
+    <div class="panel-body" id="diagram"></div>
+  </div>
+
+  <div class="panel step-panel">
+    <div class="panel-header">Walkthrough Steps</div>
+    <div class="panel-body" id="steps"></div>
+    <div class="button-row" style="padding:0 10px 10px 10px;">
+      <button class="start" onclick="start()">Start</button>
+      <button class="next" onclick="nextStep()">Next</button>
+      <button class="reset" onclick="resetSim()">Reset</button>
+    </div>
+  </div>
+
+  <div class="panel result-panel">
+    <div class="panel-header">Summary</div>
+    <div class="panel-body" id="result"></div>
+  </div>
+
+</div>
+
+<script>
+let steps = [], currentStep = 0;
+
+const levelOrder = ["external", "conceptual", "internal"];
+
+window.onload = () => {
+  document.querySelector(".next").disabled = true;
+  document.querySelector(".reset").disabled = true;
+  renderDiagram();
+};
+
+function renderDiagram() {
+  document.getElementById("diagram").innerHTML = `
+    <div class="diagram">
+      <div class="level-box" id="lvl-external">External Level (Views)
+        <div class="level-sub">User-specific views of the database</div>
+      </div>
+      <div class="arrow">&uarr;&darr; External / Conceptual Mapping</div>
+      <div class="level-box" id="lvl-conceptual">Conceptual Level (Logical Schema)
+        <div class="level-sub">Overall logical structure for the whole database</div>
+      </div>
+      <div class="arrow">&uarr;&darr; Conceptual / Internal Mapping</div>
+      <div class="level-box" id="lvl-internal">Internal Level (Physical Schema)
+        <div class="level-sub">Physical storage, indexing, access paths</div>
+      </div>
+    </div>
+  `;
+}
+
+function highlightLevel(level) {
+  levelOrder.forEach(l => {
+    const el = document.getElementById("lvl-" + l);
+    if (el) el.classList.toggle("active", l === level);
+  });
+}
+
+function start() {
+  steps = [
+    { text: "Step 1: A database has three levels of abstraction &mdash; External, Conceptual, and Internal.", level: null },
+    { text: "Step 2: The External Level is closest to the users. Each user group can have its own view, showing only the data relevant to them.", level: "external" },
+    { text: "Step 3: The External/Conceptual mapping connects each external view to the single conceptual schema below it.", level: "external" },
+    { text: "Step 4: The Conceptual Level describes the entire database's logical structure &mdash; all entities, attributes, and relationships &mdash; independent of physical storage.", level: "conceptual" },
+    { text: "Step 5: The Conceptual/Internal mapping connects the logical schema to how data is actually stored.", level: "conceptual" },
+    { text: "Step 6: The Internal Level describes the physical storage details: file organization, indexes, and access paths used by the storage engine.", level: "internal" },
+    { text: "Step 7: Because of this layering, changing physical storage (Internal level) does not affect the Conceptual level &mdash; this is Physical Data Independence.", level: "internal" },
+    { text: "Step 8: Likewise, changing the Conceptual level does not affect External views or application programs &mdash; this is Logical Data Independence.", level: "conceptual" },
+    { text: "Walkthrough complete. The Three Schema Architecture achieves separation of concerns and data independence across all three levels.", level: null }
+  ];
+
+  currentStep = 0;
+  document.getElementById("steps").innerHTML = steps.map((s,i)=>`<pre id="step-${i}" style="white-space:pre-wrap;margin:0;font-family:inherit;">${s.text}</pre>`).join("");
+  document.getElementById("result").innerHTML = "";
+  document.querySelector(".start").disabled = true;
+  document.querySelector(".next").disabled = false;
+  document.querySelector(".reset").disabled = false;
+}
+
+function nextStep() {
+  if (currentStep >= steps.length) { alert("Completed."); return; }
+  document.getElementById(`step-${currentStep-1}`)?.classList.remove("active");
+  document.getElementById(`step-${currentStep}`).classList.add("active");
+
+  const level = steps[currentStep].level;
+  if (level) highlightLevel(level);
+  else highlightLevel(null);
+
+  if (currentStep === steps.length - 1) {
+    document.getElementById("result").innerHTML = `
+      <p><strong>External Level:</strong> Multiple user views, each tailored to a group of users.</p>
+      <p><strong>Conceptual Level:</strong> One overall logical schema describing the whole database.</p>
+      <p><strong>Internal Level:</strong> One physical schema describing actual storage and access paths.</p>
+      <p style="color:#1b5e20;font-weight:bold;">Data independence ensures changes at lower levels do not ripple upward to users and applications.</p>
+    `;
+  }
+
+  currentStep++;
+  if (currentStep >= steps.length) document.querySelector(".next").disabled = true;
+}
+
+function resetSim() {
+  steps = [];
+  currentStep = 0;
+  document.getElementById("steps").innerHTML = "";
+  document.getElementById("result").innerHTML = "";
+  highlightLevel(null);
+  document.querySelector(".start").disabled = false;
+  document.querySelector(".next").disabled = true;
+  document.querySelector(".reset").disabled = true;
+}
+</script>
+
+</body>
+</html>

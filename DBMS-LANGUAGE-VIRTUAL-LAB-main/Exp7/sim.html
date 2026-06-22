@@ -1,0 +1,334 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Join Visualizer</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#0f172a,#1e3a8a);
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#2563eb;
+}
+
+.input-box{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:20px 0;
+}
+
+select{
+    padding:10px;
+    width:260px;
+    font-size:16px;
+    border:2px solid #2563eb;
+    border-radius:10px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.tables-row{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.code{
+    background:#111827;
+    color:#22c55e;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+    font-family:monospace;
+    white-space:pre;
+}
+
+#steps{
+    margin-top:20px;
+}
+
+.step{
+    background:#eff6ff;
+    padding:10px;
+    margin:8px 0;
+    border-left:5px solid #2563eb;
+    border-radius:8px;
+    animation:fade .4s ease;
+}
+
+.step.match{
+    border-left-color:#22c55e;
+    background:#f0fdf4;
+}
+
+.step.nomatch{
+    border-left-color:#ef4444;
+    background:#fef2f2;
+}
+
+.result{
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+    color:green;
+    text-align:center;
+}
+
+table.jt{
+    border-collapse:collapse;
+    font-size:14px;
+    min-width:200px;
+}
+
+table.jt th{
+    background:#2563eb;
+    color:white;
+    padding:7px 12px;
+    text-align:left;
+}
+
+table.jt td{
+    border:1px solid #ccc;
+    padding:7px 12px;
+}
+
+table.jt tr:nth-child(even) td{
+    background:#f0f6ff;
+}
+
+table.jt td.null-cell{
+    color:#aaa;
+    font-style:italic;
+}
+
+.tbl-label{
+    font-weight:bold;
+    color:#2563eb;
+    margin-bottom:6px;
+    text-align:center;
+}
+
+@keyframes fade{
+    from{ opacity:0; transform:translateY(10px); }
+    to{   opacity:1; transform:translateY(0);    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🔗 SQL Join Visualizer</h1>
+
+<div class="input-box">
+    <select id="joinType">
+        <option value="inner">INNER JOIN</option>
+        <option value="left">LEFT JOIN</option>
+        <option value="right">RIGHT JOIN</option>
+        <option value="full">FULL OUTER JOIN</option>
+    </select>
+    <button onclick="runJoin()">Run Join</button>
+</div>
+
+<!-- Fixed input tables always shown -->
+<div class="tables-row">
+    <div>
+        <div class="tbl-label">Student (Left Table)</div>
+        <table class="jt">
+            <tr><th>SID</th><th>Name</th><th>Dept</th></tr>
+            <tr><td>1</td><td>Alice</td><td>CS</td></tr>
+            <tr><td>2</td><td>Bob</td><td>EC</td></tr>
+            <tr><td>3</td><td>Carol</td><td>ME</td></tr>
+            <tr><td>4</td><td>David</td><td>CS</td></tr>
+            <tr><td>5</td><td>Eva</td><td>IT</td></tr>
+        </table>
+    </div>
+    <div>
+        <div class="tbl-label">Enrollment (Right Table)</div>
+        <table class="jt">
+            <tr><th>SID</th><th>Course</th><th>Grade</th></tr>
+            <tr><td>1</td><td>DBMS</td><td>A</td></tr>
+            <tr><td>2</td><td>OS</td><td>B</td></tr>
+            <tr><td>4</td><td>Networks</td><td>A</td></tr>
+            <tr><td>6</td><td>Algorithms</td><td>B</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="code" id="queryDisplay">-- Select a join type and click Run Join</div>
+
+<div id="steps"></div>
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+// Data
+const students = [
+    { SID:1, Name:"Alice", Dept:"CS"  },
+    { SID:2, Name:"Bob",   Dept:"EC"  },
+    { SID:3, Name:"Carol", Dept:"ME"  },
+    { SID:4, Name:"David", Dept:"CS"  },
+    { SID:5, Name:"Eva",   Dept:"IT"  },
+];
+
+const enrollment = [
+    { SID:1, Course:"DBMS",       Grade:"A" },
+    { SID:2, Course:"OS",         Grade:"B" },
+    { SID:4, Course:"Networks",   Grade:"A" },
+    { SID:6, Course:"Algorithms", Grade:"B" },
+];
+
+function cell(val) {
+    if (val === null) return `<td class="null-cell">NULL</td>`;
+    return `<td>${val}</td>`;
+}
+
+function buildResultTable(rows) {
+    if (!rows.length) return "<em>No rows in result.</em>";
+    let h = `<table class="jt"><tr>
+        <th>S.SID</th><th>Name</th><th>Dept</th>
+        <th>E.SID</th><th>Course</th><th>Grade</th>
+    </tr>`;
+    rows.forEach(r => {
+        h += `<tr>
+            ${cell(r.s_sid)}${cell(r.name)}${cell(r.dept)}
+            ${cell(r.e_sid)}${cell(r.course)}${cell(r.grade)}
+        </tr>`;
+    });
+    return h + "</table>";
+}
+
+function runJoin() {
+    const type = document.getElementById("joinType").value;
+    const stepsDiv = document.getElementById("steps");
+    const resultDiv = document.getElementById("result");
+    const queryDisplay = document.getElementById("queryDisplay");
+
+    stepsDiv.innerHTML = "";
+    resultDiv.innerHTML = "";
+
+    const queries = {
+        inner: "SELECT S.SID, S.Name, S.Dept, E.Course, E.Grade\nFROM Student S\nINNER JOIN Enrollment E ON S.SID = E.SID;",
+        left:  "SELECT S.SID, S.Name, S.Dept, E.Course, E.Grade\nFROM Student S\nLEFT JOIN Enrollment E ON S.SID = E.SID;",
+        right: "SELECT S.SID, S.Name, S.Dept, E.Course, E.Grade\nFROM Student S\nRIGHT JOIN Enrollment E ON S.SID = E.SID;",
+        full:  "SELECT S.SID, S.Name, S.Dept, E.Course, E.Grade\nFROM Student S\nFULL OUTER JOIN Enrollment E ON S.SID = E.SID;",
+    };
+    queryDisplay.textContent = queries[type];
+
+    const typeLabel = {
+        inner:"INNER JOIN — keep only matching rows from both tables.",
+        left: "LEFT JOIN — keep all rows from Student; NULL for unmatched Enrollment rows.",
+        right:"RIGHT JOIN — keep all rows from Enrollment; NULL for unmatched Student rows.",
+        full: "FULL OUTER JOIN — keep all rows from both tables; NULL where no match.",
+    };
+
+    stepsDiv.innerHTML += `<div class="step">Join type: <strong>${typeLabel[type]}</strong></div>`;
+    stepsDiv.innerHTML += `<div class="step">Join condition: <strong>Student.SID = Enrollment.SID</strong></div>`;
+
+    let result = [];
+
+    if (type === "inner") {
+        students.forEach(s => {
+            const e = enrollment.find(e => e.SID === s.SID);
+            if (e) {
+                stepsDiv.innerHTML += `<div class="step match">Student SID=${s.SID} (${s.Name}) ↔ Enrollment SID=${e.SID} (${e.Course}) → ✅ MATCH — included.</div>`;
+                result.push({ s_sid:s.SID, name:s.Name, dept:s.Dept, e_sid:e.SID, course:e.Course, grade:e.Grade });
+            } else {
+                stepsDiv.innerHTML += `<div class="step nomatch">Student SID=${s.SID} (${s.Name}) — no matching enrollment → ❌ excluded.</div>`;
+            }
+        });
+        // Also check enrollment rows with no student
+        enrollment.forEach(e => {
+            const s = students.find(s => s.SID === e.SID);
+            if (!s) {
+                stepsDiv.innerHTML += `<div class="step nomatch">Enrollment SID=${e.SID} (${e.Course}) — no matching student → ❌ excluded.</div>`;
+            }
+        });
+    }
+
+    else if (type === "left") {
+        students.forEach(s => {
+            const e = enrollment.find(e => e.SID === s.SID);
+            if (e) {
+                stepsDiv.innerHTML += `<div class="step match">Student SID=${s.SID} (${s.Name}) ↔ Enrollment SID=${e.SID} → ✅ MATCH — included.</div>`;
+                result.push({ s_sid:s.SID, name:s.Name, dept:s.Dept, e_sid:e.SID, course:e.Course, grade:e.Grade });
+            } else {
+                stepsDiv.innerHTML += `<div class="step nomatch">Student SID=${s.SID} (${s.Name}) — no enrollment match → included with NULLs.</div>`;
+                result.push({ s_sid:s.SID, name:s.Name, dept:s.Dept, e_sid:null, course:null, grade:null });
+            }
+        });
+    }
+
+    else if (type === "right") {
+        enrollment.forEach(e => {
+            const s = students.find(s => s.SID === e.SID);
+            if (s) {
+                stepsDiv.innerHTML += `<div class="step match">Enrollment SID=${e.SID} (${e.Course}) ↔ Student SID=${s.SID} (${s.Name}) → ✅ MATCH — included.</div>`;
+                result.push({ s_sid:s.SID, name:s.Name, dept:s.Dept, e_sid:e.SID, course:e.Course, grade:e.Grade });
+            } else {
+                stepsDiv.innerHTML += `<div class="step nomatch">Enrollment SID=${e.SID} (${e.Course}) — no matching student → included with NULLs.</div>`;
+                result.push({ s_sid:null, name:null, dept:null, e_sid:e.SID, course:e.Course, grade:e.Grade });
+            }
+        });
+    }
+
+    else if (type === "full") {
+        const usedE = new Set();
+        students.forEach(s => {
+            const e = enrollment.find(e => e.SID === s.SID);
+            if (e) {
+                stepsDiv.innerHTML += `<div class="step match">Student SID=${s.SID} (${s.Name}) ↔ Enrollment SID=${e.SID} → ✅ MATCH.</div>`;
+                result.push({ s_sid:s.SID, name:s.Name, dept:s.Dept, e_sid:e.SID, course:e.Course, grade:e.Grade });
+                usedE.add(e.SID);
+            } else {
+                stepsDiv.innerHTML += `<div class="step nomatch">Student SID=${s.SID} (${s.Name}) — no enrollment match → NULLs on right side.</div>`;
+                result.push({ s_sid:s.SID, name:s.Name, dept:s.Dept, e_sid:null, course:null, grade:null });
+            }
+        });
+        enrollment.forEach(e => {
+            if (!usedE.has(e.SID)) {
+                stepsDiv.innerHTML += `<div class="step nomatch">Enrollment SID=${e.SID} (${e.Course}) — no student match → NULLs on left side.</div>`;
+                result.push({ s_sid:null, name:null, dept:null, e_sid:e.SID, course:e.Course, grade:e.Grade });
+            }
+        });
+    }
+
+    stepsDiv.innerHTML += `<div class="step">Result set contains <strong>${result.length} row(s)</strong>.</div>`;
+    resultDiv.innerHTML = "Result:<br>" + buildResultTable(result);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2">
+      <div class="section">
+        <a href="#">Computer Science and Engineering</a> >
+        <a href="../index.html">DBMS Laboratory</a> >
+        <a href="../LOE.html">Experiments</a>
+      </div>
+    </h2>
+    <div class="grey-line"></div>
+  </header>
+
+  <main class="content">
+    <h1 align="center">SQL Join Visualizer</h1>
+  </main>
+
+  <div class="section">
+
+    <h2>Introduction to SQL JOINs</h2>
+    <p>
+      A JOIN clause in SQL is used to combine rows from two or more tables based on a related
+      column between them. JOINs are fundamental to relational databases because data is often
+      stored across multiple normalized tables and must be brought together for meaningful queries.
+    </p>
+
+    <h2>Types of SQL JOINs</h2>
+
+    <h3>1. INNER JOIN</h3>
+    <p>
+      Returns only the rows that have matching values in both tables. Rows that do not have a
+      match in either table are excluded from the result.
+    </p>
+    <pre>SELECT A.col, B.col
+FROM TableA A
+INNER JOIN TableB B ON A.id = B.id;</pre>
+
+    <h3>2. LEFT JOIN (LEFT OUTER JOIN)</h3>
+    <p>
+      Returns all rows from the left table, and the matched rows from the right table. If there
+      is no match, NULL values are returned for columns from the right table.
+    </p>
+    <pre>SELECT A.col, B.col
+FROM TableA A
+LEFT JOIN TableB B ON A.id = B.id;</pre>
+
+    <h3>3. RIGHT JOIN (RIGHT OUTER JOIN)</h3>
+    <p>
+      Returns all rows from the right table, and the matched rows from the left table. If there
+      is no match, NULL values are returned for columns from the left table.
+    </p>
+    <pre>SELECT A.col, B.col
+FROM TableA A
+RIGHT JOIN TableB B ON A.id = B.id;</pre>
+
+    <h3>4. FULL OUTER JOIN</h3>
+    <p>
+      Returns all rows when there is a match in either the left or the right table. Rows without
+      a match in either table will show NULL for the missing side.
+    </p>
+    <pre>SELECT A.col, B.col
+FROM TableA A
+FULL OUTER JOIN TableB B ON A.id = B.id;</pre>
+
+    <h2>Example Tables</h2>
+    <p>Consider two tables — <strong>Student</strong> and <strong>Course</strong>:</p>
+    <pre>Student Table:          Course Table:
+SID | Name             SID | CourseName
+----|------            ----|----------
+ 1  | Alice             1  | DBMS
+ 2  | Bob               2  | OS
+ 3  | Carol             4  | Networks
+ 4  | David</pre>
+
+    <h2>Join Results</h2>
+    <p>
+      INNER JOIN → rows with SID 1, 2, 4 (common in both tables).<br>
+      LEFT JOIN  → all Student rows; Carol (SID=3) has NULL for CourseName.<br>
+      RIGHT JOIN → all Course rows; Networks (SID=4) matches David.<br>
+      FULL OUTER JOIN → all rows from both; Carol shows NULL CourseName, and all courses appear.
+    </p>
+
+    <h2>Key Concepts</h2>
+    <ul>
+      <li><b>Join Condition:</b> The ON clause specifies which columns to match between the two tables.</li>
+      <li><b>Foreign Key:</b> The column in one table that references the primary key of another table, forming the basis of most JOINs.</li>
+      <li><b>NULL in JOINs:</b> Outer joins produce NULL for columns where no matching row exists in the other table.</li>
+      <li><b>Aliases:</b> Table aliases (A, B) make JOIN queries shorter and easier to read.</li>
+      <li><b>Self Join:</b> A table can be joined to itself to compare rows within the same table.</li>
+    </ul>
+
+    <h2>Why JOINs Matter</h2>
+    <p>
+      In a normalized relational database, related data is split across multiple tables to eliminate
+      redundancy. JOINs are the mechanism to reunite that data at query time, making them essential
+      for almost every real-world database application.
+    </p>
+
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+      <ul class="modal-menu">
+        <li><a href="AO.html">Aim</a></li>
+        <li><a href="theory.html" class="active">Theory</a></li>
+        <li><a href="quiz.html">Pretest</a></li>
+        <li><a href="pro.html">Procedure</a></li>
+        <li><a href="sim.html">Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href="ref.html">References</a></li>
+        <li><a href="feed2.html">Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

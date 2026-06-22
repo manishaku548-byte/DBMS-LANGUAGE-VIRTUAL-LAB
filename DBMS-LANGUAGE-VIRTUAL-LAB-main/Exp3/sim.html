@@ -1,0 +1,245 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ER Diagram - Virtual DBMS Lab</title>
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body{ min-height:100vh; background:linear-gradient(135deg,#0f172a,#1e293b,#111827); padding:20px; }
+.card{ max-width:700px; margin:auto; padding:30px; border-radius:25px; background:rgba(255,255,255,0.05); backdrop-filter:blur(15px); box-shadow:0 0 40px rgba(0,255,255,.2); color:white; }
+h1{ color:#38bdf8; margin-bottom:8px; text-align:center; }
+.subtitle{ color:#cbd5e1; margin-bottom:20px; text-align:center; }
+select{ width:100%; padding:12px; border:none; border-radius:10px; font-size:16px; margin-bottom:15px; }
+.btn-row{ display:flex; gap:10px; margin-bottom:20px; }
+button{ padding:12px 24px; border:none; border-radius:10px; font-size:15px; cursor:pointer; transition:.3s; }
+button:hover{ transform:scale(1.04); }
+.btn-start{ background:#06b6d4; color:white; }
+.btn-next{ background:#6366f1; color:white; }
+.btn-reset{ background:#ef4444; color:white; }
+button:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+.canvas-area{ background:rgba(255,255,255,0.08); border-radius:14px; padding:15px; min-height:280px; margin-bottom:15px; position:relative; overflow:hidden; }
+svg{ width:100%; height:280px; }
+.steps-box{ background:rgba(255,255,255,0.06); border-radius:12px; padding:15px; font-size:14px; line-height:1.9; color:#e2e8f0; }
+.steps-box .active{ background:rgba(255,200,0,0.15); border-left:4px solid orange; padding-left:8px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🗂️ ER Diagram Designer</h1>
+  <p class="subtitle">Virtual DBMS Lab — Step-by-Step ER Construction</p>
+
+  <select id="scenario">
+    <option value="university">University Database</option>
+    <option value="hospital">Hospital Database</option>
+    <option value="library">Library Database</option>
+  </select>
+
+  <div class="btn-row">
+    <button class="btn-start" id="btnStart" onclick="startSim()">▶ Start</button>
+    <button class="btn-next"  id="btnNext"  onclick="nextStep()" disabled>⏭ Next</button>
+    <button class="btn-reset" id="btnReset" onclick="resetSim()" disabled>↺ Reset</button>
+  </div>
+
+  <div class="canvas-area">
+    <svg id="erSvg" viewBox="0 0 640 280"></svg>
+  </div>
+
+  <div class="steps-box" id="stepsBox">Select a scenario and click Start.</div>
+</div>
+
+<script>
+const scenarios = {
+  university: {
+    steps: [
+      "Step 1: Identify Entity — STUDENT (StudentID, Name, DOB)",
+      "Step 2: Identify Entity — COURSE (CourseID, CourseName, Credits)",
+      "Step 3: Identify Entity — PROFESSOR (ProfID, Name, Department)",
+      "Step 4: Add Relationship — STUDENT enrolls in COURSE (M:N)",
+      "Step 5: Add Relationship — PROFESSOR teaches COURSE (1:N)",
+      "Step 6: Mark Key Attributes (underlined): StudentID, CourseID, ProfID",
+      "Step 7: ER Diagram Complete ✅"
+    ],
+    draw: drawUniversity
+  },
+  hospital: {
+    steps: [
+      "Step 1: Identify Entity — PATIENT (PatientID, Name, DOB)",
+      "Step 2: Identify Entity — DOCTOR (DoctorID, Name, Specialization)",
+      "Step 3: Identify Entity — WARD (WardNo, WardName, Capacity)",
+      "Step 4: Add Relationship — PATIENT treated by DOCTOR (M:N)",
+      "Step 5: Add Relationship — PATIENT admitted in WARD (M:1)",
+      "Step 6: Mark Key Attributes: PatientID, DoctorID, WardNo",
+      "Step 7: ER Diagram Complete ✅"
+    ],
+    draw: drawHospital
+  },
+  library: {
+    steps: [
+      "Step 1: Identify Entity — MEMBER (MemberID, Name, Phone)",
+      "Step 2: Identify Entity — BOOK (BookID, Title, Author)",
+      "Step 3: Identify Entity — LIBRARIAN (LibID, Name)",
+      "Step 4: Add Relationship — MEMBER borrows BOOK (M:N)",
+      "Step 5: Add Relationship — LIBRARIAN manages BOOK (1:N)",
+      "Step 6: Mark Key Attributes: MemberID, BookID, LibID",
+      "Step 7: ER Diagram Complete ✅"
+    ],
+    draw: drawLibrary
+  }
+};
+
+let currentStep = 0;
+let currentScenario = null;
+let stepsHTML = [];
+
+function startSim() {
+  const key = document.getElementById('scenario').value;
+  currentScenario = scenarios[key];
+  currentStep = 0;
+  stepsHTML = currentScenario.steps.map((s,i) => `<div id="step-${i}">${s}</div>`);
+  document.getElementById('stepsBox').innerHTML = stepsHTML.join('');
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnReset').disabled = false;
+  document.getElementById('erSvg').innerHTML = '';
+}
+
+function nextStep() {
+  if (currentStep >= currentScenario.steps.length) return;
+  document.querySelectorAll('.steps-box div').forEach(d => d.classList.remove('active'));
+  document.getElementById(`step-${currentStep}`).classList.add('active');
+  currentScenario.draw(currentStep);
+  currentStep++;
+  if (currentStep >= currentScenario.steps.length) {
+    document.getElementById('btnNext').disabled = true;
+  }
+}
+
+function resetSim() {
+  currentStep = 0;
+  currentScenario = null;
+  document.getElementById('stepsBox').innerHTML = 'Select a scenario and click Start.';
+  document.getElementById('erSvg').innerHTML = '';
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnNext').disabled = true;
+  document.getElementById('btnReset').disabled = true;
+}
+
+/* ---- Drawing helpers ---- */
+function svgEl(tag, attrs, text) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = document.createElementNS(ns, tag);
+  for (let k in attrs) el.setAttribute(k, attrs[k]);
+  if (text) el.textContent = text;
+  return el;
+}
+function addRect(svg, x, y, w, h, fill, label, key) {
+  svg.appendChild(svgEl('rect', {x,y,width:w,height:h,rx:4,fill,stroke:'#94a3b8','stroke-width':2}));
+  const t = svgEl('text', {x:x+w/2, y:y+h/2+5, 'text-anchor':'middle', fill:'white', 'font-size':13, 'font-weight':'bold'}, label);
+  if (key) t.style.textDecoration = 'underline';
+  svg.appendChild(t);
+}
+function addDiamond(svg, cx, cy, w, h, fill, label) {
+  const pts = `${cx},${cy-h/2} ${cx+w/2},${cy} ${cx},${cy+h/2} ${cx-w/2},${cy}`;
+  svg.appendChild(svgEl('polygon', {points:pts, fill, stroke:'#94a3b8','stroke-width':2}));
+  svg.appendChild(svgEl('text', {x:cx, y:cy+5, 'text-anchor':'middle', fill:'white', 'font-size':12}, label));
+}
+function addEllipse(svg, cx, cy, rx, ry, fill, label, dashed) {
+  const e = svgEl('ellipse', {cx,cy,rx,ry,fill,stroke:'#94a3b8','stroke-width':2});
+  if (dashed) e.setAttribute('stroke-dasharray','5,3');
+  svg.appendChild(e);
+  svg.appendChild(svgEl('text', {x:cx, y:cy+5, 'text-anchor':'middle', fill:'#1e293b', 'font-size':11}, label));
+}
+function addLine(svg, x1, y1, x2, y2) {
+  svg.appendChild(svgEl('line', {x1,y1,x2,y2,stroke:'#94a3b8','stroke-width':1.5}));
+}
+function addLabel(svg, x, y, text) {
+  svg.appendChild(svgEl('text', {x, y, 'text-anchor':'middle', fill:'#fbbf24', 'font-size':11}, text));
+}
+
+/* ---- University scenario ---- */
+function drawUniversity(step) {
+  const svg = document.getElementById('erSvg');
+  if (step >= 0) addRect(svg, 20, 110, 120, 50, '#1d4ed8', 'STUDENT');
+  if (step >= 1) addRect(svg, 260, 110, 120, 50, '#7c3aed', 'COURSE');
+  if (step >= 2) addRect(svg, 500, 110, 120, 50, '#065f46', 'PROFESSOR');
+  if (step >= 3) {
+    addDiamond(svg, 175, 135, 90, 45, '#b45309', 'enrolls');
+    addLine(svg, 140, 135, 152, 135);
+    addLine(svg, 198, 135, 260, 135);
+    addLabel(svg, 148, 128, 'M'); addLabel(svg, 255, 128, 'N');
+  }
+  if (step >= 4) {
+    addDiamond(svg, 410, 135, 90, 45, '#9f1239', 'teaches');
+    addLine(svg, 380, 135, 388, 135);
+    addLine(svg, 433, 135, 500, 135);
+    addLabel(svg, 385, 128, '1'); addLabel(svg, 495, 128, 'N');
+  }
+  if (step >= 5) {
+    addEllipse(svg, 50, 65, 35, 18, '#dbeafe', 'StudentID');
+    addLine(svg, 65, 83, 75, 110);
+    addEllipse(svg, 310, 65, 35, 18, '#ede9fe', 'CourseID');
+    addLine(svg, 318, 83, 318, 110);
+    addEllipse(svg, 545, 65, 35, 18, '#d1fae5', 'ProfID');
+    addLine(svg, 548, 83, 548, 110);
+  }
+}
+
+/* ---- Hospital scenario ---- */
+function drawHospital(step) {
+  const svg = document.getElementById('erSvg');
+  if (step >= 0) addRect(svg, 20, 110, 120, 50, '#1d4ed8', 'PATIENT');
+  if (step >= 1) addRect(svg, 260, 110, 120, 50, '#7c3aed', 'DOCTOR');
+  if (step >= 2) addRect(svg, 500, 110, 120, 50, '#065f46', 'WARD');
+  if (step >= 3) {
+    addDiamond(svg, 175, 135, 90, 45, '#b45309', 'treated by');
+    addLine(svg, 140, 135, 152, 135);
+    addLine(svg, 198, 135, 260, 135);
+    addLabel(svg, 148, 128, 'M'); addLabel(svg, 255, 128, 'N');
+  }
+  if (step >= 4) {
+    addDiamond(svg, 410, 135, 90, 45, '#9f1239', 'admitted in');
+    addLine(svg, 380, 135, 388, 135);
+    addLine(svg, 433, 135, 500, 135);
+    addLabel(svg, 385, 128, 'M'); addLabel(svg, 495, 128, '1');
+  }
+  if (step >= 5) {
+    addEllipse(svg, 50, 65, 35, 18, '#dbeafe', 'PatientID');
+    addLine(svg, 65, 83, 75, 110);
+    addEllipse(svg, 310, 65, 35, 18, '#ede9fe', 'DoctorID');
+    addLine(svg, 318, 83, 318, 110);
+    addEllipse(svg, 545, 65, 35, 18, '#d1fae5', 'WardNo');
+    addLine(svg, 548, 83, 548, 110);
+  }
+}
+
+/* ---- Library scenario ---- */
+function drawLibrary(step) {
+  const svg = document.getElementById('erSvg');
+  if (step >= 0) addRect(svg, 20, 110, 120, 50, '#1d4ed8', 'MEMBER');
+  if (step >= 1) addRect(svg, 260, 110, 120, 50, '#7c3aed', 'BOOK');
+  if (step >= 2) addRect(svg, 500, 110, 120, 50, '#065f46', 'LIBRARIAN');
+  if (step >= 3) {
+    addDiamond(svg, 175, 135, 90, 45, '#b45309', 'borrows');
+    addLine(svg, 140, 135, 152, 135);
+    addLine(svg, 198, 135, 260, 135);
+    addLabel(svg, 148, 128, 'M'); addLabel(svg, 255, 128, 'N');
+  }
+  if (step >= 4) {
+    addDiamond(svg, 410, 135, 90, 45, '#9f1239', 'manages');
+    addLine(svg, 380, 135, 388, 135);
+    addLine(svg, 433, 135, 500, 135);
+    addLabel(svg, 385, 128, '1'); addLabel(svg, 495, 128, 'N');
+  }
+  if (step >= 5) {
+    addEllipse(svg, 50, 65, 35, 18, '#dbeafe', 'MemberID');
+    addLine(svg, 65, 83, 75, 110);
+    addEllipse(svg, 310, 65, 35, 18, '#ede9fe', 'BookID');
+    addLine(svg, 318, 83, 318, 110);
+    addEllipse(svg, 545, 65, 35, 18, '#d1fae5', 'LibID');
+    addLine(svg, 548, 83, 548, 110);
+  }
+}
+</script>
+</body>
+</html>

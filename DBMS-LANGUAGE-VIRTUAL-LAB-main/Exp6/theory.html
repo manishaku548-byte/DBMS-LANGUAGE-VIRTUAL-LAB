@@ -1,0 +1,138 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2">
+      <div class="section">
+        <a href="#">Computer Science and Engineering</a> >
+        <a href="../index.html">DBMS Laboratory</a> >
+        <a href="../LOE.html">Experiments</a>
+      </div>
+    </h2>
+    <div class="grey-line"></div>
+  </header>
+
+  <main class="content">
+    <h1 align="center">SQL Query Laboratory</h1>
+  </main>
+
+  <div class="section">
+
+    <h2>Introduction</h2>
+    <p>
+      SQL (Structured Query Language) is the standard language used to communicate with relational
+      database management systems (RDBMS). SQL allows users to create, read, update, and delete
+      data stored in tables. It is declarative in nature — you describe what data you want, and the
+      DBMS figures out how to retrieve it.
+    </p>
+
+    <h2>Categories of SQL Commands</h2>
+    <p>
+      SQL commands are grouped into five major categories:
+    </p>
+    <ul>
+      <li><b>DDL (Data Definition Language):</b> CREATE, ALTER, DROP, TRUNCATE — used to define and modify schema.</li>
+      <li><b>DML (Data Manipulation Language):</b> INSERT, UPDATE, DELETE — used to manipulate data in tables.</li>
+      <li><b>DQL (Data Query Language):</b> SELECT — used to retrieve data from tables.</li>
+      <li><b>DCL (Data Control Language):</b> GRANT, REVOKE — used to control access permissions.</li>
+      <li><b>TCL (Transaction Control Language):</b> COMMIT, ROLLBACK, SAVEPOINT — used to manage transactions.</li>
+    </ul>
+
+    <h2>The SELECT Statement</h2>
+    <p>
+      The SELECT statement is the most commonly used SQL command. It retrieves data from one or more
+      tables based on specified conditions.
+    </p>
+    <pre>SELECT column1, column2 FROM table_name WHERE condition;</pre>
+
+    <h2>Important Clauses</h2>
+    <ul>
+      <li><b>WHERE:</b> Filters rows based on a condition. Example: WHERE age &gt; 20</li>
+      <li><b>ORDER BY:</b> Sorts the result set in ascending (ASC) or descending (DESC) order.</li>
+      <li><b>GROUP BY:</b> Groups rows with the same values in specified columns for aggregate operations.</li>
+      <li><b>HAVING:</b> Filters groups after GROUP BY is applied (like WHERE but for groups).</li>
+      <li><b>DISTINCT:</b> Removes duplicate rows from the result.</li>
+    </ul>
+
+    <h2>Aggregate Functions</h2>
+    <p>
+      Aggregate functions perform calculations on a set of values and return a single value:
+    </p>
+    <ul>
+      <li><b>COUNT():</b> Returns the number of rows.</li>
+      <li><b>SUM():</b> Returns the total sum of a numeric column.</li>
+      <li><b>AVG():</b> Returns the average value.</li>
+      <li><b>MAX():</b> Returns the maximum value.</li>
+      <li><b>MIN():</b> Returns the minimum value.</li>
+    </ul>
+
+    <h2>Creating and Inserting Data</h2>
+    <pre>CREATE TABLE Student (
+  RollNo INT PRIMARY KEY,
+  Name VARCHAR(50),
+  Age INT,
+  Marks FLOAT
+);
+
+INSERT INTO Student VALUES (1, 'Alice', 20, 85.5);
+INSERT INTO Student VALUES (2, 'Bob', 22, 72.0);
+INSERT INTO Student VALUES (3, 'Carol', 21, 91.0);</pre>
+
+    <h2>Example Queries</h2>
+    <pre>-- Retrieve all students
+SELECT * FROM Student;
+
+-- Students with marks above 80
+SELECT Name, Marks FROM Student WHERE Marks > 80;
+
+-- Count of students per age group
+SELECT Age, COUNT(*) AS Total FROM Student GROUP BY Age;
+
+-- Average marks
+SELECT AVG(Marks) AS AvgMarks FROM Student;</pre>
+
+    <h2>Key Concepts</h2>
+    <ul>
+      <li><b>Primary Key:</b> Uniquely identifies each row in a table.</li>
+      <li><b>Foreign Key:</b> Links a column in one table to the primary key of another.</li>
+      <li><b>NULL:</b> Represents missing or unknown data.</li>
+      <li><b>Aliases (AS):</b> Assigns a temporary name to a column or table in a query result.</li>
+    </ul>
+
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+      <ul class="modal-menu">
+        <li><a href="AO.html">Aim</a></li>
+        <li><a href="theory.html" class="active">Theory</a></li>
+        <li><a href="quiz.html">Pretest</a></li>
+        <li><a href="pro.html">Procedure</a></li>
+        <li><a href="sim.html">Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href="ref.html">References</a></li>
+        <li><a href="feed2.html">Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

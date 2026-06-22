@@ -1,0 +1,235 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Functional Dependency Closure Simulation</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #4a90e2, #8e44ad);
+  color: white;
+}
+
+.container {
+  width: 92%;
+  max-width: 950px;
+  margin: 40px auto;
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1 {
+  text-align: center;
+  color: #4a90e2;
+}
+
+.intro {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+label.field-label {
+  display: block;
+  margin-top: 14px;
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 9px;
+  margin-top: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.hint {
+  font-size: 12px;
+  color: #888;
+  margin-top: 3px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+button {
+  padding: 9px 16px;
+  background: #4a90e2;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+button:hover {
+  background: #2c6fb2;
+}
+
+button.secondary {
+  background: #888;
+}
+
+button.secondary:hover {
+  background: #666;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f4f4f4;
+  color: black;
+  border-radius: 10px;
+}
+
+.box {
+  padding: 10px;
+  margin: 10px 0;
+  background: #e8f0ff;
+  border-left: 5px solid #4a90e2;
+}
+
+#stepsOutput p {
+  padding: 5px;
+  margin: 2px 0;
+  border-left: 4px solid #4a90e2;
+  background: #f0f6ff;
+}
+
+.key-result {
+  background: #e6f7e6;
+  border-left: 5px solid #2e7d32;
+  color: #1b5e20;
+  font-weight: bold;
+}
+
+.not-key-result {
+  background: #fdecea;
+  border-left: 5px solid #c62828;
+  color: #b71c1c;
+  font-weight: bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Functional Dependency Closure Calculator</h1>
+<p class="intro">Enter the attributes of a relation, a set of functional dependencies, and an attribute set to compute its closure (X<sup>+</sup>). The simulation will also tell you whether that attribute set is a candidate key.</p>
+
+<label class="field-label">Relation Attributes</label>
+<input type="text" id="attributes" placeholder="e.g. A,B,C,D">
+<div class="hint">Comma-separated list of all attributes in the relation.</div>
+
+<label class="field-label">Functional Dependencies</label>
+<input type="text" id="fds" placeholder="e.g. A->B; B->C; A,C->D">
+<div class="hint">Separate each FD with a semicolon. Use -> between determinant and dependent. Multiple attributes on either side: separate with commas, e.g. A,B->C.</div>
+
+<label class="field-label">Attribute Set to Compute Closure For (X)</label>
+<input type="text" id="targetSet" placeholder="e.g. A">
+
+<div class="row">
+  <button onclick="computeClosure()">Compute Closure</button>
+  <button class="secondary" onclick="loadSample()">Load Sample</button>
+  <button class="secondary" onclick="clearAll()">Clear</button>
+</div>
+
+<div class="result" id="output">Fill in the fields above and click "Compute Closure".</div>
+
+</div>
+
+<script>
+function parseFDs(text) {
+  return text.split(";").map(s => s.trim()).filter(Boolean).map(part => {
+    const [lhs, rhs] = part.split("->");
+    if (!lhs || !rhs) return null;
+    const det = lhs.split(",").map(a => a.trim()).filter(Boolean);
+    const dep = rhs.split(",").map(a => a.trim()).filter(Boolean);
+    return { det, dep };
+  }).filter(Boolean);
+}
+
+function loadSample() {
+  document.getElementById("attributes").value = "A,B,C,D";
+  document.getElementById("fds").value = "A->B; B->C; A,C->D";
+  document.getElementById("targetSet").value = "A";
+  document.getElementById("output").innerHTML = "Sample loaded. Click \"Compute Closure\" to run it.";
+  document.getElementById("output").className = "result";
+}
+
+function clearAll() {
+  document.getElementById("attributes").value = "";
+  document.getElementById("fds").value = "";
+  document.getElementById("targetSet").value = "";
+  document.getElementById("output").innerHTML = "Fill in the fields above and click \"Compute Closure\".";
+  document.getElementById("output").className = "result";
+}
+
+function computeClosure() {
+  const allAttrs = document.getElementById("attributes").value.split(",").map(a => a.trim()).filter(Boolean);
+  const fds = parseFDs(document.getElementById("fds").value);
+  const target = document.getElementById("targetSet").value.split(",").map(a => a.trim()).filter(Boolean);
+
+  if (!allAttrs.length) { alert("Please enter the relation's attributes."); return; }
+  if (!fds.length) { alert("Please enter at least one functional dependency."); return; }
+  if (!target.length) { alert("Please enter the attribute set to compute the closure for."); return; }
+
+  let closure = new Set(target);
+  const stepLog = [`Start: X = { ${target.join(", ")} }`];
+
+  let changed = true;
+  let round = 1;
+  while (changed) {
+    changed = false;
+    for (const fd of fds) {
+      const detSatisfied = fd.det.every(a => closure.has(a));
+      if (detSatisfied) {
+        const newAttrs = fd.dep.filter(a => !closure.has(a));
+        if (newAttrs.length > 0) {
+          newAttrs.forEach(a => closure.add(a));
+          stepLog.push(`Apply FD { ${fd.det.join(", ")} } &rarr; { ${fd.dep.join(", ")} }: add ${newAttrs.join(", ")}. X = { ${[...closure].join(", ")} }`);
+          changed = true;
+        }
+      }
+    }
+    round++;
+    if (round > 50) break; // safety guard against malformed input loops
+  }
+
+  stepLog.push(`No more functional dependencies can be applied. Closure computation complete.`);
+
+  const closureArr = [...closure];
+  const isKey = allAttrs.every(a => closure.has(a)) && allAttrs.length > 0;
+
+  let html = `<div class="box"><strong>Closure of { ${target.join(", ")} }:</strong> { ${closureArr.join(", ")} }<sup>+</sup></div>`;
+  html += `<div class="box" id="stepsOutput"><strong>Computation steps:</strong><br>` + stepLog.map(s => `<p>${s}</p>`).join("") + `</div>`;
+
+  if (isKey) {
+    html += `<div class="key-result">{ ${target.join(", ")} } is a CANDIDATE KEY (its closure covers all attributes of the relation).</div>`;
+  } else {
+    const missing = allAttrs.filter(a => !closure.has(a));
+    html += `<div class="not-key-result">{ ${target.join(", ")} } is NOT a candidate key. Missing attribute(s): ${missing.join(", ")}.</div>`;
+  }
+
+  document.getElementById("output").innerHTML = html;
+  document.getElementById("output").className = "result";
+}
+</script>
+
+</body>
+</html>

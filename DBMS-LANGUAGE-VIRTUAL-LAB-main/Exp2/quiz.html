@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo"><img src="../logo.jpg" alt="Virtual Labs Logo" /></div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">Study of Three Schema Architecture - Pretest</h1>
+
+   <p><strong>Q1. The Three Schema Architecture is also known as the:</strong><br>
+<label><input type=radio name=q1 value=a> ANSI/SPARC architecture</label><br>
+<label><input type=radio name=q1 value=b> Client-Server architecture</label><br>
+<label><input type=radio name=q1 value=c> Master-Slave architecture</label><br>
+<label><input type=radio name=q1 value=d> N-Tier architecture</label><br></p>
+
+<p><strong>Q2. Which schema describes how data is physically stored on disk?</strong><br>
+<label><input type=radio name=q2 value=a> Internal schema</label><br>
+<label><input type=radio name=q2 value=b> Conceptual schema</label><br>
+<label><input type=radio name=q2 value=c> External schema</label><br>
+<label><input type=radio name=q2 value=d> View schema</label><br></p>
+
+<p><strong>Q3. The level closest to the end user, providing customized views, is the:</strong><br>
+<label><input type=radio name=q3 value=a> External level</label><br>
+<label><input type=radio name=q3 value=b> Internal level</label><br>
+<label><input type=radio name=q3 value=c> Physical level</label><br>
+<label><input type=radio name=q3 value=d> Storage level</label><br></p>
+
+<p><strong>Q4. The ability to change the internal schema without affecting the conceptual schema is called:</strong><br>
+<label><input type=radio name=q4 value=a> Physical data independence</label><br>
+<label><input type=radio name=q4 value=b> Logical data independence</label><br>
+<label><input type=radio name=q4 value=c> View independence</label><br>
+<label><input type=radio name=q4 value=d> Schema redundancy</label><br></p>
+
+<p><strong>Q5. The conceptual schema describes:</strong><br>
+<label><input type=radio name=q5 value=a> The overall logical structure of the entire database</label><br>
+<label><input type=radio name=q5 value=b> Only how data is indexed on disk</label><br>
+<label><input type=radio name=q5 value=c> Only one user's custom view</label><br>
+<label><input type=radio name=q5 value=d> The network topology of the database server</label><br></p>
+
+   <button onclick="checkAnswersI()">Submit</button>
+   <p id="result"></p>
+  </main>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header"><img src="../logo.jpg" alt="Logo" class="modal-logo"/><span class="close-btn" id="closeModal">&times;</span></div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li><li><a href=theory.html>Theory</a></li><li><a href=quiz.html class="active">Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li><li><a href=sim.html>Simulation</a></li><li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li><li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

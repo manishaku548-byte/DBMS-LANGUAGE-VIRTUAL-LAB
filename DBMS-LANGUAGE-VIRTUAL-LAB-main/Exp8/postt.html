@@ -1,0 +1,235 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+    <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+
+    .bug-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #ff6600;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .bug-button::before {
+      content: "🐞";
+      font-size: 22px;
+    }
+
+    .popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      max-width: 400px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .popup-header {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .popup-header h2 {
+      font-size: 20px;
+      align="center";
+      margin-top: 18px;
+      color: #4a90e2;
+    }
+
+    .close-btn {
+      cursor: pointer;
+      font-size: 20px;
+      border: none;
+      background: none;
+    }
+
+    .popup img {
+      width: 45px;
+      margin: 10px;
+      display: block;
+    }
+
+    .form-section {
+      margin-top: 10px;
+    }
+
+    .form-section label {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .form-section input[type="checkbox"] {
+      margin-right: 8px;
+    }
+
+    textarea, input[type="email"] {
+      width: 100%;
+      padding: 8px;
+      margin: 10px 0;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .buttons button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      background-color: #007bff;
+      color: white;
+    }
+
+    .close-btn-form {
+      background-color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+
+  <main class="content">
+   <h1 align="center">Study and Implementation of Normalization - Posttest</h1>
+   <hr color="whitesmoke">
+  </main>
+  <div class="container">
+    <form id="quizForm">
+      <div class="section">
+
+<p><b>Q1. A composite primary key with a non-key attribute depending on only part of it is an example of:</b><br>
+<input type="radio" name="pq1" value="a"> Partial dependency<br>
+<input type="radio" name="pq1" value="b"> Transitive dependency<br>
+<input type="radio" name="pq1" value="c"> Multivalued dependency<br>
+<input type="radio" name="pq1" value="d"> No dependency
+</p>
+
+<p><b>Q2. Which normal form requires the relation to already be in 2NF and removes transitive dependency?</b><br>
+<input type="radio" name="pq2" value="a"> 3NF<br>
+<input type="radio" name="pq2" value="b"> 1NF<br>
+<input type="radio" name="pq2" value="c"> BCNF<br>
+<input type="radio" name="pq2" value="d"> 2NF
+</p>
+
+<p><b>Q3. An attribute that contains a list of values instead of a single value violates:</b><br>
+<input type="radio" name="pq3" value="a"> 1NF<br>
+<input type="radio" name="pq3" value="b"> 2NF<br>
+<input type="radio" name="pq3" value="c"> 3NF<br>
+<input type="radio" name="pq3" value="d"> BCNF
+</p>
+
+<p><b>Q4. Which of the following best describes a transitive dependency?</b><br>
+<input type="radio" name="pq4" value="a"> A non-key attribute depends on another non-key attribute<br>
+<input type="radio" name="pq4" value="b"> A non-key attribute depends on part of the primary key<br>
+<input type="radio" name="pq4" value="c"> A key attribute depends on a non-key attribute<br>
+<input type="radio" name="pq4" value="d"> No attribute depends on any other
+</p>
+
+<p><b>Q5. BCNF is considered stricter than 3NF because it additionally requires:</b><br>
+<input type="radio" name="pq5" value="a"> Every determinant to be a candidate key<br>
+<input type="radio" name="pq5" value="b"> Every attribute to be numeric<br>
+<input type="radio" name="pq5" value="c"> Removal of all foreign keys<br>
+<input type="radio" name="pq5" value="d"> Every table to have only one column
+</p>
+
+<button type="button" class="submit" onclick="checkAnswersII()">Submit Quiz</button>
+
+      </div>
+      <p id="resultII"></p>
+    </form>
+  </div>
+      <!-- Modal Menu -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li>
+        <li><a href=theory.html>Theory</a></li>
+        <li><a href=quiz.html>Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li>
+        <li><a href=sim.html>Simulation</a></li>
+        <li><a href="postt.html" class="active">Posttest</a></li>
+        <li><a href=ref.html>References</a></li>
+        <li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+  <button class="bug-button" onclick="showPopup()"></button>
+
+<div class="popup" id="bugPopup">
+  <div class="popup-header">
+    <img src="VL.jpg" align="left" alt="Bug Icon">
+    <h2>Bug Report</h2>
+    <button class="close-btn" onclick="hidePopup()">×</button>
+  </div>
+  <div class="form-section">
+    <label><p><big><big>Please select the Issues<br></big></big><input type="checkbox">Incorrect Options<br>
+    <input type="checkbox">Incorrect Answer<br>
+    <input type="checkbox">Incorrect Question<br>
+    <input type="checkbox">Page Not Loading<br>
+    <input type="checkbox">Content Not Visible<br>
+    <input type="checkbox">Incorrect Content<br></p></label>
+  </div>
+   <p><big>Please describe your issue</big><br><textarea rows="4" placeholder="Enter description here"></textarea></p>
+  <label><p><big>Please enter your email (Optional)<br></big><input type="email" placeholder="Enter email here for communication (Optional)"></p></label>
+  <div class="buttons">
+    <button class="close-btn-form" onclick="hidePopup()">Close</button>
+    <button class="submit-btn">Submit</button>
+  </div>
+</div>
+
+<script>
+  function showPopup() {
+    document.getElementById('bugPopup').style.display = 'block';
+  }
+
+  function hidePopup() {
+    document.getElementById('bugPopup').style.display = 'none';
+  }
+</script>
+</body>
+</html>

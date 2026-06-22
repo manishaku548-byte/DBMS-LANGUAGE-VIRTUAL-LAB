@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo"><img src="../logo.jpg" alt="Virtual Labs Logo" /></div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">SQL Join Visualizer - Pretest</h1>
+
+<p><strong>Q1. Which SQL JOIN returns only the rows that have matching values in both tables?</strong><br>
+<label><input type=radio name=q1 value=a> INNER JOIN</label><br>
+<label><input type=radio name=q1 value=b> LEFT JOIN</label><br>
+<label><input type=radio name=q1 value=c> RIGHT JOIN</label><br>
+<label><input type=radio name=q1 value=d> FULL OUTER JOIN</label><br></p>
+
+<p><strong>Q2. Which clause is used to specify the join condition between two tables?</strong><br>
+<label><input type=radio name=q2 value=a> ON</label><br>
+<label><input type=radio name=q2 value=b> WHERE</label><br>
+<label><input type=radio name=q2 value=c> HAVING</label><br>
+<label><input type=radio name=q2 value=d> FROM</label><br></p>
+
+<p><strong>Q3. In a LEFT JOIN, what value is returned for columns of the right table when there is no match?</strong><br>
+<label><input type=radio name=q3 value=a> NULL</label><br>
+<label><input type=radio name=q3 value=b> 0</label><br>
+<label><input type=radio name=q3 value=c> Empty string</label><br>
+<label><input type=radio name=q3 value=d> -1</label><br></p>
+
+<p><strong>Q4. A foreign key in a table references the ________ of another table.</strong><br>
+<label><input type=radio name=q4 value=a> Primary Key</label><br>
+<label><input type=radio name=q4 value=b> Foreign Key</label><br>
+<label><input type=radio name=q4 value=c> Candidate Key</label><br>
+<label><input type=radio name=q4 value=d> Super Key</label><br></p>
+
+<p><strong>Q5. Which JOIN returns all rows from both tables, with NULLs where there is no match?</strong><br>
+<label><input type=radio name=q5 value=a> FULL OUTER JOIN</label><br>
+<label><input type=radio name=q5 value=b> INNER JOIN</label><br>
+<label><input type=radio name=q5 value=c> LEFT JOIN</label><br>
+<label><input type=radio name=q5 value=d> CROSS JOIN</label><br></p>
+
+<button onclick="checkAnswersI()">Submit</button>
+<p id="result"></p>
+
+<script>
+function checkAnswersI() {
+    const correct = { q1:"a", q2:"a", q3:"a", q4:"a", q5:"a" };
+    let score = 0;
+    for (let key in correct) {
+        document.querySelectorAll(`input[name="${key}"]`).forEach(opt => {
+            opt.parentElement.style.color = "";
+            if (opt.checked) {
+                opt.parentElement.style.color = opt.value === correct[key] ? "green" : "red";
+                if (opt.value === correct[key]) score++;
+            }
+        });
+    }
+    document.getElementById("result").innerText = `${score} out of 5`;
+}
+</script>
+
+  </main>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header"><img src="../logo.jpg" alt="Logo" class="modal-logo"/><span class="close-btn" id="closeModal">&times;</span></div>
+      <ul class="modal-menu">
+        <li><a href="AO.html">Aim</a></li>
+        <li><a href="theory.html">Theory</a></li>
+        <li><a href="quiz.html" class="active">Pretest</a></li>
+        <li><a href="pro.html">Procedure</a></li>
+        <li><a href="sim.html">Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href="ref.html">References</a></li>
+        <li><a href="feed2.html">Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

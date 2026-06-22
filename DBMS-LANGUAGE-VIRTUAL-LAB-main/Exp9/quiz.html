@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo"><img src="../logo.jpg" alt="Virtual Labs Logo" /></div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">Study and Implementation of Functional Dependency - Pretest</h1>
+
+   <p><strong>Q1. A functional dependency X &rarr; Y means:</strong><br>
+<label><input type=radio name=q1 value=a> The value of X uniquely determines the value of Y</label><br>
+<label><input type=radio name=q1 value=b> X and Y are always equal</label><br>
+<label><input type=radio name=q1 value=c> Y determines X</label><br>
+<label><input type=radio name=q1 value=d> X and Y must be numeric</label><br></p>
+
+<p><strong>Q2. In X &rarr; Y, X is called the:</strong><br>
+<label><input type=radio name=q2 value=a> Determinant</label><br>
+<label><input type=radio name=q2 value=b> Dependent</label><br>
+<label><input type=radio name=q2 value=c> Foreign key</label><br>
+<label><input type=radio name=q2 value=d> Candidate</label><br></p>
+
+<p><strong>Q3. A functional dependency where Y is a subset of X is called:</strong><br>
+<label><input type=radio name=q3 value=a> Trivial functional dependency</label><br>
+<label><input type=radio name=q3 value=b> Transitive dependency</label><br>
+<label><input type=radio name=q3 value=c> Partial dependency</label><br>
+<label><input type=radio name=q3 value=d> Multivalued dependency</label><br></p>
+
+<p><strong>Q4. The closure of an attribute set X (X+) is:</strong><br>
+<label><input type=radio name=q4 value=a> The set of all attributes functionally determined by X</label><br>
+<label><input type=radio name=q4 value=b> The number of attributes in X</label><br>
+<label><input type=radio name=q4 value=c> The complement of X</label><br>
+<label><input type=radio name=q4 value=d> Always equal to X itself</label><br></p>
+
+<p><strong>Q5. If the closure of X contains all attributes of the relation, then X is a:</strong><br>
+<label><input type=radio name=q5 value=a> Candidate key (or superkey)</label><br>
+<label><input type=radio name=q5 value=b> Foreign key</label><br>
+<label><input type=radio name=q5 value=c> Trivial attribute</label><br>
+<label><input type=radio name=q5 value=d> Null attribute</label><br></p>
+
+   <button onclick="checkAnswersI()">Submit</button>
+   <p id="result"></p>
+  </main>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header"><img src="../logo.jpg" alt="Logo" class="modal-logo"/><span class="close-btn" id="closeModal">&times;</span></div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li><li><a href=theory.html>Theory</a></li><li><a href=quiz.html class="active">Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li><li><a href=sim.html>Simulation</a></li><li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li><li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

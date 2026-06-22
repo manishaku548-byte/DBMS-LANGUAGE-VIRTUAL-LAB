@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transactions and Concurrency Control Theory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="menu-bar">
+    <div class="menu-icon" id="menuToggle">&#9776;</div>
+    <div class="logo">
+      <img src="../logo.jpg" alt="Virtual Labs Logo" />
+    </div>
+  </div>
+
+  <div class="orange-line"></div>
+
+  <h2 align="left" style="color:#4a90e2">
+    <div class="section">
+      <a href="#">Computer Science and Engineering</a> >
+      <a href="../index.html">DBMS Laboratory</a> >
+      <a href="../LOE.html">Experiments</a>
+    </div>
+  </h2>
+
+  <div class="grey-line"></div>
+</header>
+
+<main class="content">
+  <h1 align="center">Experiment 10: Transactions and Concurrency Control</h1>
+</main>
+
+<div class="section">
+
+<h2>Introduction</h2>
+<p>
+A transaction is a logical unit of work in a database that consists of one or more operations,
+such as read and write. A transaction must execute completely or not at all, ensuring the
+database moves from one consistent state to another.
+</p>
+
+<h2>ACID Properties</h2>
+<ul>
+  <li><b>Atomicity</b> &mdash; A transaction is treated as a single indivisible unit; it either completes fully or has no effect at all.</li>
+  <li><b>Consistency</b> &mdash; A transaction must take the database from one consistent state to another consistent state.</li>
+  <li><b>Isolation</b> &mdash; Concurrently executing transactions should not interfere with one another's intermediate results.</li>
+  <li><b>Durability</b> &mdash; Once a transaction is committed, its changes must persist even in the event of a system failure.</li>
+</ul>
+
+<h2>Schedules</h2>
+<p>
+When multiple transactions execute concurrently, the order in which their operations are
+interleaved is called a schedule. A schedule is said to be serial if the operations of each
+transaction execute one after another without interleaving.
+</p>
+
+<h2>Serializability</h2>
+<p>
+A schedule is serializable if its effect on the database is equivalent to some serial execution
+of the same transactions. Serializability ensures correctness while still allowing transactions
+to run concurrently for better performance.
+</p>
+
+<h2>Conflict Serializability</h2>
+<p>
+Two operations from different transactions conflict if they access the same data item and at
+least one of them is a write. A schedule is conflict serializable if it can be transformed into
+a serial schedule by swapping non-conflicting operations. This is checked by constructing a
+precedence graph: a directed edge is drawn from transaction Ti to Tj if an operation of Ti
+precedes and conflicts with an operation of Tj on the same data item. The schedule is conflict
+serializable if and only if this precedence graph has no cycles.
+</p>
+
+<h2>Concurrency Control Mechanisms</h2>
+<ul>
+  <li><b>Lock-Based Protocols</b> &mdash; Transactions must acquire locks before accessing data items.</li>
+  <li><b>Timestamp Ordering</b> &mdash; Transactions are ordered based on timestamps to ensure serializability.</li>
+  <li><b>Optimistic Concurrency Control</b> &mdash; Transactions execute freely and are validated before commit.</li>
+</ul>
+
+<h2>Applications</h2>
+<p>
+&bull; Banking systems handling simultaneous fund transfers<br>
+&bull; Airline and railway reservation systems<br>
+&bull; Multi-user database applications<br>
+&bull; E-commerce order processing systems
+</p>
+
+<h2>Conclusion</h2>
+<p>
+Transactions and concurrency control are central to maintaining correctness in multi-user
+database systems. Understanding the ACID properties and checking schedules for conflict
+serializability allows database designers to safely allow concurrent execution without
+compromising data integrity.
+</p>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+      <span class="close-btn" id="closeModal">&times;</span>
+    </div>
+
+    <ul class="modal-menu">
+      <li><a href=AO.html>Aim</a></li>
+      <li><a href=theory.html class="active">Theory</a></li>
+      <li><a href=quiz.html>Pretest</a></li>
+      <li><a href=pro.html>Procedure</a></li>
+      <li><a href=sim.html>Simulation</a></li>
+      <li><a href="postt.html">Posttest</a></li>
+      <li><a href=ref.html>References</a></li>
+      <li><a href=feed2.html>Feedback</a></li>
+    </ul>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo"><img src="../logo.jpg" alt="Virtual Labs Logo" /></div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">Study of Transactions and Concurrency Control - Pretest</h1>
+
+   <p><strong>Q1. A transaction is a:</strong><br>
+<label><input type=radio name=q1 value=a> Logical unit of work consisting of read/write operations</label><br>
+<label><input type=radio name=q1 value=b> Physical storage block</label><br>
+<label><input type=radio name=q1 value=c> Type of database index</label><br>
+<label><input type=radio name=q1 value=d> Hardware component</label><br></p>
+
+<p><strong>Q2. Which ACID property ensures a transaction is all-or-nothing?</strong><br>
+<label><input type=radio name=q2 value=a> Atomicity</label><br>
+<label><input type=radio name=q2 value=b> Consistency</label><br>
+<label><input type=radio name=q2 value=c> Isolation</label><br>
+<label><input type=radio name=q2 value=d> Durability</label><br></p>
+
+<p><strong>Q3. The interleaved execution order of operations from multiple transactions is called a:</strong><br>
+<label><input type=radio name=q3 value=a> Schedule</label><br>
+<label><input type=radio name=q3 value=b> Transaction log</label><br>
+<label><input type=radio name=q3 value=c> Query plan</label><br>
+<label><input type=radio name=q3 value=d> Index</label><br></p>
+
+<p><strong>Q4. Two operations on the same data item conflict if:</strong><br>
+<label><input type=radio name=q4 value=a> At least one of them is a write</label><br>
+<label><input type=radio name=q4 value=b> Both are reads</label><br>
+<label><input type=radio name=q4 value=c> They belong to the same transaction</label><br>
+<label><input type=radio name=q4 value=d> Neither accesses the data item</label><br></p>
+
+<p><strong>Q5. A schedule is conflict serializable if its precedence graph:</strong><br>
+<label><input type=radio name=q5 value=a> Contains no cycles</label><br>
+<label><input type=radio name=q5 value=b> Contains exactly one cycle</label><br>
+<label><input type=radio name=q5 value=c> Has no edges at all</label><br>
+<label><input type=radio name=q5 value=d> Is undirected</label><br></p>
+
+   <button onclick="checkAnswersI()">Submit</button>
+   <p id="result"></p>
+  </main>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header"><img src="../logo.jpg" alt="Logo" class="modal-logo"/><span class="close-btn" id="closeModal">&times;</span></div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li><li><a href=theory.html>Theory</a></li><li><a href=quiz.html class="active">Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li><li><a href=sim.html>Simulation</a></li><li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li><li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

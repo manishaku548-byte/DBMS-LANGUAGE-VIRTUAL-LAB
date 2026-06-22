@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relational Algebra - Virtual DBMS Lab</title>
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body{ min-height:100vh; background:linear-gradient(135deg,#0f172a,#1e293b,#111827); padding:20px; }
+.card{ max-width:740px; margin:auto; padding:28px; border-radius:25px; background:rgba(255,255,255,0.05); backdrop-filter:blur(15px); box-shadow:0 0 40px rgba(0,255,255,.2); color:white; }
+h1{ color:#38bdf8; margin-bottom:6px; text-align:center; font-size:22px; }
+.subtitle{ color:#cbd5e1; margin-bottom:18px; text-align:center; font-size:13px; }
+select{ width:100%; padding:11px; border:none; border-radius:10px; font-size:14px; margin-bottom:14px; }
+.btn-row{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+button{ padding:10px 20px; border:none; border-radius:10px; font-size:13px; cursor:pointer; transition:.3s; }
+button:hover{ transform:scale(1.04); }
+.btn-start{ background:#06b6d4; color:white; }
+.btn-next{ background:#6366f1; color:white; }
+.btn-reset{ background:#ef4444; color:white; }
+button:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+.tables-row{ display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+.tbl{ flex:1; min-width:200px; background:rgba(255,255,255,0.07); border-radius:10px; padding:12px; }
+.tbl-title{ color:#38bdf8; font-weight:bold; margin-bottom:8px; font-size:13px; }
+table{ width:100%; border-collapse:collapse; font-size:12px; }
+th{ background:rgba(56,189,248,0.2); color:#e2e8f0; padding:5px 8px; text-align:left; }
+td{ padding:5px 8px; color:#cbd5e1; border-bottom:1px solid rgba(255,255,255,0.05); }
+tr.highlight td{ background:rgba(250,204,21,0.2); color:#fde68a; }
+.result-area{ background:rgba(255,255,255,0.07); border-radius:10px; padding:14px; margin-bottom:14px; min-height:80px; }
+.result-title{ color:#a78bfa; font-weight:bold; margin-bottom:8px; font-size:13px; }
+.steps-box{ background:rgba(255,255,255,0.06); border-radius:12px; padding:14px; font-size:12px; line-height:2; color:#e2e8f0; }
+.step-item{ padding:2px 0; }
+.active{ background:rgba(255,200,0,0.15); border-left:4px solid orange; padding-left:8px; border-radius:4px; }
+.op-label{ background:rgba(99,102,241,0.2); border:1px solid #6366f1; border-radius:8px; padding:8px 12px; margin-bottom:14px; font-size:13px; color:#a5b4fc; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🔣 Relational Algebra Simulator</h1>
+  <p class="subtitle">Virtual DBMS Lab — Interactive Operation Visualizer</p>
+
+  <select id="operation">
+    <option value="selection">Selection — σ Age > 21 (STUDENT)</option>
+    <option value="projection">Projection — π Name, DeptID (STUDENT)</option>
+    <option value="union">Union — STUDENT_A ∪ STUDENT_B</option>
+    <option value="difference">Set Difference — STUDENT_A − STUDENT_B</option>
+    <option value="cartesian">Cartesian Product — STUDENT × DEPT (small)</option>
+    <option value="naturaljoin">Natural Join — STUDENT ⋈ DEPT</option>
+  </select>
+
+  <div class="btn-row">
+    <button class="btn-start" id="btnStart" onclick="startSim()">▶ Start</button>
+    <button class="btn-next"  id="btnNext"  onclick="nextStep()" disabled>⏭ Next Step</button>
+    <button class="btn-reset" id="btnReset" onclick="resetSim()" disabled>↺ Reset</button>
+  </div>
+
+  <div class="tables-row" id="inputTables"></div>
+  <div class="op-label" id="opLabel" style="display:none"></div>
+  <div class="result-area" id="resultArea" style="display:none">
+    <div class="result-title">📤 Result Relation</div>
+    <div id="resultContent"></div>
+  </div>
+  <div class="steps-box" id="stepsBox">Select an operation and click Start.</div>
+</div>
+
+<script>
+// ---- Base Data ----
+const STUDENT = [
+  {StudentID:'S01', Name:'Alice',   Age:21, DeptID:'D01'},
+  {StudentID:'S02', Name:'Bob',     Age:23, DeptID:'D02'},
+  {StudentID:'S03', Name:'Charlie', Age:20, DeptID:'D01'},
+  {StudentID:'S04', Name:'Diana',   Age:22, DeptID:'D03'},
+];
+const DEPT = [
+  {DeptID:'D01', DeptName:'CSE'},
+  {DeptID:'D02', DeptName:'ECE'},
+  {DeptID:'D03', DeptName:'Mechanical'},
+];
+const STUDENT_A = [
+  {StudentID:'S01', Name:'Alice'},
+  {StudentID:'S02', Name:'Bob'},
+  {StudentID:'S03', Name:'Charlie'},
+];
+const STUDENT_B = [
+  {StudentID:'S02', Name:'Bob'},
+  {StudentID:'S03', Name:'Charlie'},
+  {StudentID:'S05', Name:'Eve'},
+];
+
+let currentStep = 0;
+let allSteps = [];
+let opKey = '';
+let resultRows = [];
+let highlightIdx = -1;
+
+function startSim() {
+  opKey = document.getElementById('operation').value;
+  currentStep = 0;
+  resultRows = [];
+  highlightIdx = -1;
+  buildSteps();
+  renderInputTables();
+  document.getElementById('opLabel').style.display = 'block';
+  document.getElementById('resultArea').style.display = 'block';
+  document.getElementById('resultContent').innerHTML = '<span style="color:#64748b;font-size:12px">Steps will build the result...</span>';
+  const stepsHTML = allSteps.map((s,i) => `<div class="step-item" id="step-${i}">${s.label}</div>`).join('');
+  document.getElementById('stepsBox').innerHTML = stepsHTML;
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnReset').disabled = false;
+}
+
+function buildSteps() {
+  const ops = {
+    selection: {
+      label: 'Operation: σ Age > 21 (STUDENT)',
+      steps: STUDENT.map((r,i) => ({
+        label: `Step ${i+1}: Check row ${r.StudentID} (${r.Name}) — Age=${r.Age} ${r.Age>21?'> 21 ✅ Include':'≤ 21 ❌ Skip'}`,
+        include: r.Age > 21, row: r, idx: i
+      })).concat([{label:'Step 5: Selection complete ✅ — All qualifying rows collected.', done:true}])
+    },
+    projection: {
+      label: 'Operation: π Name, DeptID (STUDENT)',
+      steps: STUDENT.map((r,i) => ({
+        label: `Step ${i+1}: Keep columns Name="${r.Name}", DeptID="${r.DeptID}" from row ${r.StudentID}`,
+        row: {Name:r.Name, DeptID:r.DeptID}, idx: i
+      })).concat([{label:'Step 5: Projection complete ✅ — Duplicate rows removed automatically.', done:true}])
+    },
+    union: {
+      label: 'Operation: STUDENT_A ∪ STUDENT_B',
+      steps: [
+        {label:'Step 1: Start with all rows from STUDENT_A.', phase:'a'},
+        ...STUDENT_B.map((r,i) => ({
+          label:`Step ${i+2}: Check STUDENT_B row ${r.StudentID} (${r.Name}) — ${STUDENT_A.find(x=>x.StudentID===r.StudentID)?'Duplicate, skip ❌':'New row, add ✅'}`,
+          row: r, isDup: !!STUDENT_A.find(x=>x.StudentID===r.StudentID)
+        })),
+        {label:'Step 5: Union complete ✅', done:true}
+      ]
+    },
+    difference: {
+      label: 'Operation: STUDENT_A − STUDENT_B',
+      steps: STUDENT_A.map((r,i) => ({
+        label:`Step ${i+1}: Check ${r.StudentID} (${r.Name}) — ${STUDENT_B.find(x=>x.StudentID===r.StudentID)?'Exists in B, remove ❌':'Not in B, keep ✅'}`,
+        row: r, keep: !STUDENT_B.find(x=>x.StudentID===r.StudentID), idx: i
+      })).concat([{label:'Step 4: Set Difference complete ✅', done:true}])
+    },
+    cartesian: {
+      label: 'Operation: STUDENT (first 2) × DEPT (first 2)',
+      steps: (() => {
+        const sa = STUDENT.slice(0,2), da = DEPT.slice(0,2);
+        const s = [];
+        sa.forEach((r,i) => da.forEach((d,j) => {
+          s.push({label:`Step ${i*2+j+1}: Combine ${r.StudentID}(${r.Name}) × ${d.DeptID}(${d.DeptName})`, row:{...r,...d}});
+        }));
+        s.push({label:'Step 5: Cartesian Product complete ✅ — 2×2 = 4 tuples.', done:true});
+        return s;
+      })()
+    },
+    naturaljoin: {
+      label: 'Operation: STUDENT ⋈ DEPT (join on DeptID)',
+      steps: STUDENT.map((r,i) => {
+        const d = DEPT.find(x=>x.DeptID===r.DeptID);
+        return {label:`Step ${i+1}: Match ${r.StudentID}(${r.Name}) DeptID=${r.DeptID} → ${d?d.DeptName:'No match'}`, row:{...r, DeptName:d?d.DeptName:'—'}, idx:i};
+      }).concat([{label:'Step 5: Natural Join complete ✅', done:true}])
+    }
+  };
+  const op = ops[opKey];
+  document.getElementById('opLabel').textContent = op.label;
+  allSteps = op.steps;
+}
+
+function nextStep() {
+  if (currentStep >= allSteps.length) return;
+  document.querySelectorAll('.step-item').forEach(d => d.classList.remove('active'));
+  document.getElementById(`step-${currentStep}`).classList.add('active');
+  const s = allSteps[currentStep];
+
+  if (!s.done) {
+    if (opKey === 'selection' && s.include) resultRows.push(s.row);
+    if (opKey === 'projection') resultRows.push(s.row);
+    if (opKey === 'union') {
+      if (s.phase === 'a') resultRows = [...STUDENT_A];
+      else if (!s.isDup) resultRows.push(s.row);
+    }
+    if (opKey === 'difference' && s.keep) resultRows.push(s.row);
+    if (opKey === 'cartesian') resultRows.push(s.row);
+    if (opKey === 'naturaljoin') resultRows.push(s.row);
+  }
+
+  renderResult();
+  currentStep++;
+  if (currentStep >= allSteps.length) document.getElementById('btnNext').disabled = true;
+}
+
+function renderInputTables() {
+  let html = '';
+  if (['selection','projection','naturaljoin'].includes(opKey)) {
+    html += makeTable('STUDENT', STUDENT) + makeTable('DEPT', DEPT);
+  } else if (['union','difference'].includes(opKey)) {
+    html += makeTable('STUDENT_A', STUDENT_A) + makeTable('STUDENT_B', STUDENT_B);
+  } else if (opKey === 'cartesian') {
+    html += makeTable('STUDENT (first 2)', STUDENT.slice(0,2)) + makeTable('DEPT (first 2)', DEPT.slice(0,2));
+  }
+  document.getElementById('inputTables').innerHTML = html;
+}
+
+function makeTable(title, rows) {
+  if (!rows.length) return '';
+  const cols = Object.keys(rows[0]);
+  let h = `<div class="tbl"><div class="tbl-title">📋 ${title}</div><table><tr>`;
+  cols.forEach(c => h += `<th>${c}</th>`);
+  h += '</tr>';
+  rows.forEach(r => {
+    h += '<tr>';
+    cols.forEach(c => h += `<td>${r[c]}</td>`);
+    h += '</tr>';
+  });
+  return h + '</table></div>';
+}
+
+function renderResult() {
+  if (!resultRows.length) {
+    document.getElementById('resultContent').innerHTML = '<span style="color:#64748b;font-size:12px">No rows yet...</span>';
+    return;
+  }
+  const cols = Object.keys(resultRows[0]);
+  let h = '<table><tr>';
+  cols.forEach(c => h += `<th>${c}</th>`);
+  h += '</tr>';
+  resultRows.forEach((r,i) => {
+    const last = i === resultRows.length - 1;
+    h += `<tr ${last?'class="highlight"':''}>`;
+    cols.forEach(c => h += `<td>${r[c]}</td>`);
+    h += '</tr>';
+  });
+  document.getElementById('resultContent').innerHTML = h + '</table>';
+}
+
+function resetSim() {
+  currentStep = 0; resultRows = []; opKey = '';
+  document.getElementById('inputTables').innerHTML = '';
+  document.getElementById('opLabel').style.display = 'none';
+  document.getElementById('resultArea').style.display = 'none';
+  document.getElementById('stepsBox').innerHTML = 'Select an operation and click Start.';
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnNext').disabled = true;
+  document.getElementById('btnReset').disabled = true;
+}
+</script>
+</body>
+</html>

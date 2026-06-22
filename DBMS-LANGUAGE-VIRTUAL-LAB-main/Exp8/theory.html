@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+
+    <div class="orange-line"></div>
+
+    <h2 align="left" style="color:#4a90e2">
+      <div class="section">
+        <a href="#">Computer Science and Engineering</a> >
+        <a href="../index.html">DBMS Laboratory</a> >
+        <a href="../LOE.html">Experiments</a>
+      </div>
+    </h2>
+
+    <div class="grey-line"></div>
+  </header>
+
+  <main class="content">
+    <h1 align="center">Experiment 8: Normalization in DBMS</h1>
+  </main>
+
+  <div class="section">
+
+    <h2>Introduction</h2>
+    <p>
+      Normalization is the process of organizing data in a database to reduce redundancy and
+      improve data integrity. It involves decomposing a relation (table) into smaller relations
+      based on functional dependencies, without losing information. Normalization is carried out
+      through a series of normal forms, each building on the rules of the previous one.
+    </p>
+
+    <h2>First Normal Form (1NF)</h2>
+    <p>
+      A relation is in 1NF if every attribute contains only atomic (indivisible) values and there
+      are no repeating groups or multi-valued attributes. Each row must be uniquely identifiable,
+      typically through a primary key.
+    </p>
+
+    <h2>Second Normal Form (2NF)</h2>
+    <p>
+      A relation is in 2NF if it is already in 1NF and has no partial dependency — that is, no
+      non-key attribute depends on only a part of a composite primary key. This is achieved by
+      splitting the relation so that every non-key attribute depends on the whole primary key.
+    </p>
+
+    <h2>Third Normal Form (3NF)</h2>
+    <p>
+      A relation is in 3NF if it is already in 2NF and has no transitive dependency — that is, no
+      non-key attribute depends on another non-key attribute. This ensures that every non-key
+      attribute depends only on the primary key.
+    </p>
+
+    <h2>Boyce-Codd Normal Form (BCNF)</h2>
+    <p>
+      BCNF is a stricter version of 3NF. A relation is in BCNF if, for every functional dependency
+      X → Y, X must be a super key. BCNF removes anomalies that can still exist in 3NF when a
+      relation has multiple overlapping candidate keys.
+    </p>
+
+    <h2>Functional Dependency</h2>
+    <p>
+      A functional dependency X → Y means that the value of attribute X uniquely determines the
+      value of attribute Y. Functional dependencies are the foundation used to identify partial
+      and transitive dependencies during normalization.
+    </p>
+
+    <h2>Applications</h2>
+    <p>
+      • Eliminating data redundancy in relational databases<br>
+      • Preventing insertion, deletion, and update anomalies<br>
+      • Designing efficient and maintainable database schemas<br>
+      • Ensuring data consistency across related tables
+    </p>
+
+    <h2>Conclusion</h2>
+    <p>
+      Normalization is a fundamental database design technique. Progressing a relation through
+      1NF, 2NF, 3NF, and BCNF systematically removes redundancy and dependency-related anomalies,
+      resulting in a well-structured relational database.
+    </p>
+
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li>
+        <li><a href=theory.html class="active">Theory</a></li>
+        <li><a href=quiz.html>Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li>
+        <li><a href=sim.html>Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li>
+        <li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

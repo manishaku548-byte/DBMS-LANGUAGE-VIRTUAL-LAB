@@ -1,0 +1,306 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concurrency Control Simulation</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #4a90e2, #8e44ad);
+  color: white;
+}
+
+.container {
+  width: 92%;
+  max-width: 950px;
+  margin: 40px auto;
+  background: white;
+  color: black;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+h1 {
+  text-align: center;
+  color: #4a90e2;
+}
+
+.intro {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+}
+
+input, select {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+#opType { width: 90px; }
+#opTxn { width: 90px; }
+#opData { width: 90px; }
+
+button {
+  padding: 9px 16px;
+  background: #4a90e2;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+button:hover {
+  background: #2c6fb2;
+}
+
+button.secondary {
+  background: #888;
+}
+
+button.secondary:hover {
+  background: #666;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+table, th, td {
+  border: 1px solid #ccc;
+}
+
+th, td {
+  padding: 6px 10px;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: #f4f4f4;
+}
+
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f4f4f4;
+  color: black;
+  border-radius: 10px;
+}
+
+.box {
+  padding: 10px;
+  margin: 10px 0;
+  background: #e8f0ff;
+  border-left: 5px solid #4a90e2;
+}
+
+.serializable {
+  background: #e6f7e6;
+  border-left: 5px solid #2e7d32;
+  color: #1b5e20;
+  font-weight: bold;
+}
+
+.not-serializable {
+  background: #fdecea;
+  border-left: 5px solid #c62828;
+  color: #b71c1c;
+  font-weight: bold;
+}
+
+.remove-btn {
+  background: #c62828;
+  padding: 3px 8px;
+  font-size: 12px;
+}
+
+.remove-btn:hover {
+  background: #a31f1f;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Schedule Serializability Checker</h1>
+<p class="intro">Build a schedule by adding read/write operations for different transactions on shared data items, then check whether the schedule is conflict serializable using a precedence graph.</p>
+
+<div class="row">
+  <select id="opType">
+    <option value="R">Read</option>
+    <option value="W">Write</option>
+  </select>
+  <input type="text" id="opTxn" placeholder="Transaction (e.g. T1)">
+  <input type="text" id="opData" placeholder="Data item (e.g. A)">
+  <button onclick="addOperation()">Add Operation</button>
+  <button class="secondary" onclick="loadSample()">Load Sample Schedule</button>
+  <button class="secondary" onclick="clearSchedule()">Clear</button>
+</div>
+
+<table id="scheduleTable">
+  <tr><th>#</th><th>Operation</th><th>Transaction</th><th>Data Item</th><th></th></tr>
+</table>
+
+<div class="row">
+  <button onclick="checkSerializability()">Check Serializability</button>
+</div>
+
+<div class="result" id="output">Add operations above, in the order they execute, then click "Check Serializability".</div>
+
+</div>
+
+<script>
+let schedule = []; // { type: 'R'/'W', txn: 'T1', data: 'A' }
+
+function renderTable() {
+  const table = document.getElementById("scheduleTable");
+  table.innerHTML = "<tr><th>#</th><th>Operation</th><th>Transaction</th><th>Data Item</th><th></th></tr>";
+  schedule.forEach((op, i) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${i+1}</td><td>${op.type}(${op.data})</td><td>${op.txn}</td><td>${op.data}</td>
+      <td><button class="remove-btn" onclick="removeOperation(${i})">Remove</button></td>`;
+    table.appendChild(row);
+  });
+}
+
+function addOperation() {
+  const type = document.getElementById("opType").value;
+  const txn = document.getElementById("opTxn").value.trim();
+  const data = document.getElementById("opData").value.trim();
+
+  if (!txn || !data) {
+    alert("Please enter both a transaction name and a data item.");
+    return;
+  }
+
+  schedule.push({ type, txn, data });
+  document.getElementById("opTxn").value = "";
+  document.getElementById("opData").value = "";
+  renderTable();
+}
+
+function removeOperation(index) {
+  schedule.splice(index, 1);
+  renderTable();
+}
+
+function clearSchedule() {
+  schedule = [];
+  renderTable();
+  document.getElementById("output").innerHTML = "Add operations above, in the order they execute, then click \"Check Serializability\".";
+  document.getElementById("output").className = "result";
+}
+
+function loadSample() {
+  // Classic example with a conflict cycle (non-serializable)
+  schedule = [
+    { type: "R", txn: "T1", data: "A" },
+    { type: "W", txn: "T2", data: "A" },
+    { type: "R", txn: "T2", data: "B" },
+    { type: "W", txn: "T1", data: "B" }
+  ];
+  renderTable();
+  document.getElementById("output").innerHTML = "Sample schedule loaded. Click \"Check Serializability\" to analyze it.";
+  document.getElementById("output").className = "result";
+}
+
+function checkSerializability() {
+  if (schedule.length === 0) {
+    alert("Add at least one operation first.");
+    return;
+  }
+
+  // Build precedence graph: edge Ti -> Tj if op of Ti precedes a conflicting op of Tj on same data item
+  const txns = [...new Set(schedule.map(op => op.txn))];
+  const edges = new Set(); // "Ti->Tj"
+  const edgeReasons = [];
+
+  for (let i = 0; i < schedule.length; i++) {
+    for (let j = i + 1; j < schedule.length; j++) {
+      const a = schedule[i], b = schedule[j];
+      if (a.txn === b.txn) continue;
+      if (a.data !== b.data) continue;
+      const conflict = (a.type === "W" || b.type === "W");
+      if (conflict) {
+        const key = `${a.txn}->${b.txn}`;
+        if (!edges.has(key)) {
+          edges.add(key);
+          edgeReasons.push(`${a.txn} &rarr; ${b.txn} (conflict on ${a.data}: ${a.type}${i+1} before ${b.type}${j+1})`);
+        }
+      }
+    }
+  }
+
+  // Build adjacency list
+  const adj = {};
+  txns.forEach(t => adj[t] = []);
+  edges.forEach(e => {
+    const [from, to] = e.split("->");
+    adj[from].push(to);
+  });
+
+  // Cycle detection via DFS
+  const visited = {}, inStack = {};
+  let hasCycle = false;
+  let cyclePath = [];
+
+  function dfs(node, path) {
+    visited[node] = true;
+    inStack[node] = true;
+    path.push(node);
+    for (const neighbor of adj[node]) {
+      if (inStack[neighbor]) {
+        hasCycle = true;
+        cyclePath = [...path, neighbor];
+        return;
+      }
+      if (!visited[neighbor]) {
+        dfs(neighbor, path);
+        if (hasCycle) return;
+      }
+    }
+    inStack[node] = false;
+    path.pop();
+  }
+
+  for (const t of txns) {
+    if (!visited[t] && !hasCycle) dfs(t, []);
+  }
+
+  let html = `<div class="box"><strong>Transactions involved:</strong> ${txns.join(", ")}</div>`;
+  html += `<div class="box"><strong>Precedence graph edges:</strong><br>${edgeReasons.length ? edgeReasons.join("<br>") : "No conflicting operations found between different transactions."}</div>`;
+
+  if (hasCycle) {
+    html += `<div class="not-serializable">NOT CONFLICT SERIALIZABLE &mdash; cycle detected: ${cyclePath.join(" &rarr; ")}</div>`;
+  } else {
+    html += `<div class="serializable">CONFLICT SERIALIZABLE &mdash; the precedence graph has no cycles.</div>`;
+  }
+
+  const out = document.getElementById("output");
+  out.innerHTML = html;
+  out.className = "result";
+}
+
+renderTable();
+</script>
+
+</body>
+</html>

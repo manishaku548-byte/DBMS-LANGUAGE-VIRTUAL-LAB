@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ER to Relational Mapping - Virtual DBMS Lab</title>
+<style>
+*{ margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body{ min-height:100vh; background:linear-gradient(135deg,#0f172a,#1e293b,#111827); padding:20px; }
+.card{ max-width:720px; margin:auto; padding:30px; border-radius:25px; background:rgba(255,255,255,0.05); backdrop-filter:blur(15px); box-shadow:0 0 40px rgba(0,255,255,.2); color:white; }
+h1{ color:#38bdf8; margin-bottom:8px; text-align:center; }
+.subtitle{ color:#cbd5e1; margin-bottom:20px; text-align:center; }
+select{ width:100%; padding:12px; border:none; border-radius:10px; font-size:15px; margin-bottom:15px; }
+.btn-row{ display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+button{ padding:11px 22px; border:none; border-radius:10px; font-size:14px; cursor:pointer; transition:.3s; }
+button:hover{ transform:scale(1.04); }
+.btn-start{ background:#06b6d4; color:white; }
+.btn-next{ background:#6366f1; color:white; }
+.btn-reset{ background:#ef4444; color:white; }
+button:disabled{ opacity:0.4; cursor:not-allowed; transform:none; }
+.schema-area{ background:rgba(255,255,255,0.07); border-radius:14px; padding:18px; min-height:200px; margin-bottom:15px; font-family:monospace; font-size:13px; line-height:1.8; color:#e2e8f0; }
+.table-block{ background:rgba(255,255,255,0.08); border-left:4px solid #38bdf8; border-radius:8px; padding:10px 14px; margin-bottom:10px; }
+.table-block .tname{ color:#38bdf8; font-weight:bold; font-size:14px; margin-bottom:4px; }
+.table-block .tcols{ color:#a5f3fc; }
+.table-block .tkeys{ color:#fbbf24; font-size:12px; margin-top:4px; }
+.steps-box{ background:rgba(255,255,255,0.06); border-radius:12px; padding:15px; font-size:13px; line-height:2; color:#e2e8f0; }
+.steps-box .step-item{ padding:3px 0; }
+.steps-box .active{ background:rgba(255,200,0,0.15); border-left:4px solid orange; padding-left:8px; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🔄 ER to Relational Mapper</h1>
+  <p class="subtitle">Virtual DBMS Lab — Step-by-Step Schema Generation</p>
+
+  <select id="scenario">
+    <option value="university">University Database</option>
+    <option value="hospital">Hospital Database</option>
+    <option value="library">Library Database</option>
+  </select>
+
+  <div class="btn-row">
+    <button class="btn-start" id="btnStart" onclick="startSim()">▶ Start</button>
+    <button class="btn-next"  id="btnNext"  onclick="nextStep()" disabled>⏭ Next Step</button>
+    <button class="btn-reset" id="btnReset" onclick="resetSim()" disabled>↺ Reset</button>
+  </div>
+
+  <div class="schema-area" id="schemaArea">
+    <span style="color:#64748b">Relational schema will appear here step by step...</span>
+  </div>
+
+  <div class="steps-box" id="stepsBox">Select a scenario and click Start.</div>
+</div>
+
+<script>
+const scenarios = {
+  university: {
+    steps: [
+      { label: "Step 1: Map strong entity STUDENT → Table",
+        table: { name:"STUDENT", cols:"StudentID, Name, DOB, Phone", keys:"PK: StudentID" } },
+      { label: "Step 2: Map strong entity COURSE → Table",
+        table: { name:"COURSE", cols:"CourseID, CourseName, Credits", keys:"PK: CourseID" } },
+      { label: "Step 3: Map strong entity PROFESSOR → Table",
+        table: { name:"PROFESSOR", cols:"ProfID, Name, Department", keys:"PK: ProfID" } },
+      { label: "Step 4: Map 1:N relationship (PROFESSOR teaches COURSE) → Add FK in COURSE",
+        update: { name:"COURSE", cols:"CourseID, CourseName, Credits, ProfID", keys:"PK: CourseID | FK: ProfID → PROFESSOR" } },
+      { label: "Step 5: Map M:N relationship (STUDENT enrolls in COURSE) → New junction table",
+        table: { name:"ENROLLMENT", cols:"StudentID, CourseID, Grade", keys:"PK: (StudentID, CourseID) | FK: StudentID → STUDENT, CourseID → COURSE" } },
+      { label: "Step 6: Map multivalued attribute Phone of STUDENT → New table",
+        table: { name:"STUDENT_PHONE", cols:"StudentID, PhoneNo", keys:"PK: (StudentID, PhoneNo) | FK: StudentID → STUDENT" } },
+      { label: "Step 7: Relational Schema Complete ✅ — All tables generated successfully." }
+    ]
+  },
+  hospital: {
+    steps: [
+      { label: "Step 1: Map strong entity PATIENT → Table",
+        table: { name:"PATIENT", cols:"PatientID, Name, DOB, Address", keys:"PK: PatientID" } },
+      { label: "Step 2: Map strong entity DOCTOR → Table",
+        table: { name:"DOCTOR", cols:"DoctorID, Name, Specialization", keys:"PK: DoctorID" } },
+      { label: "Step 3: Map strong entity WARD → Table",
+        table: { name:"WARD", cols:"WardNo, WardName, Capacity", keys:"PK: WardNo" } },
+      { label: "Step 4: Map M:1 relationship (PATIENT admitted in WARD) → Add FK in PATIENT",
+        update: { name:"PATIENT", cols:"PatientID, Name, DOB, Address, WardNo", keys:"PK: PatientID | FK: WardNo → WARD" } },
+      { label: "Step 5: Map M:N relationship (PATIENT treated by DOCTOR) → New junction table",
+        table: { name:"TREATMENT", cols:"PatientID, DoctorID, TreatDate", keys:"PK: (PatientID, DoctorID) | FK: PatientID → PATIENT, DoctorID → DOCTOR" } },
+      { label: "Step 6: Map multivalued attribute Phone of DOCTOR → New table",
+        table: { name:"DOCTOR_PHONE", cols:"DoctorID, PhoneNo", keys:"PK: (DoctorID, PhoneNo) | FK: DoctorID → DOCTOR" } },
+      { label: "Step 7: Relational Schema Complete ✅ — All tables generated successfully." }
+    ]
+  },
+  library: {
+    steps: [
+      { label: "Step 1: Map strong entity MEMBER → Table",
+        table: { name:"MEMBER", cols:"MemberID, Name, JoinDate", keys:"PK: MemberID" } },
+      { label: "Step 2: Map strong entity BOOK → Table",
+        table: { name:"BOOK", cols:"BookID, Title, Author, ISBN", keys:"PK: BookID" } },
+      { label: "Step 3: Map strong entity LIBRARIAN → Table",
+        table: { name:"LIBRARIAN", cols:"LibID, Name, Designation", keys:"PK: LibID" } },
+      { label: "Step 4: Map 1:N relationship (LIBRARIAN manages BOOK) → Add FK in BOOK",
+        update: { name:"BOOK", cols:"BookID, Title, Author, ISBN, LibID", keys:"PK: BookID | FK: LibID → LIBRARIAN" } },
+      { label: "Step 5: Map M:N relationship (MEMBER borrows BOOK) → New junction table",
+        table: { name:"BORROW", cols:"MemberID, BookID, BorrowDate, ReturnDate", keys:"PK: (MemberID, BookID) | FK: MemberID → MEMBER, BookID → BOOK" } },
+      { label: "Step 6: Map multivalued attribute Phone of MEMBER → New table",
+        table: { name:"MEMBER_PHONE", cols:"MemberID, PhoneNo", keys:"PK: (MemberID, PhoneNo) | FK: MemberID → MEMBER" } },
+      { label: "Step 7: Relational Schema Complete ✅ — All tables generated successfully." }
+    ]
+  }
+};
+
+let currentStep = 0;
+let currentScenario = null;
+let tables = {};
+
+function startSim() {
+  const key = document.getElementById('scenario').value;
+  currentScenario = scenarios[key];
+  currentStep = 0;
+  tables = {};
+  document.getElementById('schemaArea').innerHTML = '<span style="color:#64748b">Steps will appear below...</span>';
+  const stepsHTML = currentScenario.steps.map((s,i) =>
+    `<div class="step-item" id="step-${i}">${s.label}</div>`).join('');
+  document.getElementById('stepsBox').innerHTML = stepsHTML;
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnNext').disabled = false;
+  document.getElementById('btnReset').disabled = false;
+}
+
+function nextStep() {
+  if (currentStep >= currentScenario.steps.length) return;
+  document.querySelectorAll('.step-item').forEach(d => d.classList.remove('active'));
+  document.getElementById(`step-${currentStep}`).classList.add('active');
+
+  const s = currentScenario.steps[currentStep];
+
+  if (s.table) {
+    tables[s.table.name] = { cols: s.table.cols, keys: s.table.keys };
+  } else if (s.update) {
+    tables[s.update.name] = { cols: s.update.cols, keys: s.update.keys };
+  }
+
+  renderSchema();
+  currentStep++;
+  if (currentStep >= currentScenario.steps.length) {
+    document.getElementById('btnNext').disabled = true;
+  }
+}
+
+function renderSchema() {
+  const area = document.getElementById('schemaArea');
+  if (Object.keys(tables).length === 0) {
+    area.innerHTML = '<span style="color:#64748b">Steps will appear below...</span>';
+    return;
+  }
+  area.innerHTML = Object.entries(tables).map(([name, t]) => `
+    <div class="table-block">
+      <div class="tname">📋 ${name}</div>
+      <div class="tcols">( ${t.cols} )</div>
+      <div class="tkeys">${t.keys}</div>
+    </div>
+  `).join('');
+}
+
+function resetSim() {
+  currentStep = 0;
+  currentScenario = null;
+  tables = {};
+  document.getElementById('schemaArea').innerHTML = '<span style="color:#64748b">Relational schema will appear here step by step...</span>';
+  document.getElementById('stepsBox').innerHTML = 'Select a scenario and click Start.';
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnNext').disabled = true;
+  document.getElementById('btnReset').disabled = true;
+}
+</script>
+</body>
+</html>

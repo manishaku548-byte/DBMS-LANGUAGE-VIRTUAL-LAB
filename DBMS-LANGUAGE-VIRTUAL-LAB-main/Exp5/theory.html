@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">Relational Algebra Operations</h1>
+  </main>
+ <section class="theory-section">
+
+    <h1>Experiment 5: Perform Relational Algebra Operations on Given Relations</h1>
+
+    <h2>Introduction</h2>
+    <p>
+        Relational Algebra is a formal procedural query language used to query
+        relational databases. It was proposed by E.F. Codd as part of the
+        relational model. It operates on relations (tables) and produces new
+        relations as output. Relational Algebra forms the theoretical basis for
+        SQL and relational database query optimization.
+    </p>
+
+    <h2>Objectives</h2>
+    <ul>
+        <li>To understand the concept of Relational Algebra.</li>
+        <li>To learn the fundamental relational algebra operations.</li>
+        <li>To apply Selection, Projection, Union, Difference, and Cartesian Product.</li>
+        <li>To understand Join operations and their types.</li>
+        <li>To relate Relational Algebra operations to SQL queries.</li>
+    </ul>
+
+    <h2>Theory</h2>
+    <p>
+        Relational Algebra consists of a set of operations that take one or two
+        relations as input and produce a new relation as output. The operations
+        are divided into two groups: Basic Operations and Additional Operations.
+    </p>
+
+    <h2>Basic Operations</h2>
+
+    <h3>1. Selection (σ) — Unary Operation</h3>
+    <p>
+        The Selection operation filters rows (tuples) from a relation that satisfy
+        a given condition. It is denoted by the Greek letter <strong>σ (sigma)</strong>.
+    </p>
+    <pre>
+Syntax:  σ condition (Relation)
+Example: σ Age > 20 (STUDENT)
+Result:  Returns all students whose age is greater than 20.
+    </pre>
+    <p>Equivalent SQL: <code>SELECT * FROM STUDENT WHERE Age > 20;</code></p>
+
+    <h3>2. Projection (π) — Unary Operation</h3>
+    <p>
+        The Projection operation selects specific columns (attributes) from a
+        relation and eliminates duplicate rows. It is denoted by <strong>π (pi)</strong>.
+    </p>
+    <pre>
+Syntax:  π attribute_list (Relation)
+Example: π Name, Age (STUDENT)
+Result:  Returns only the Name and Age columns of STUDENT.
+    </pre>
+    <p>Equivalent SQL: <code>SELECT Name, Age FROM STUDENT;</code></p>
+
+    <h3>3. Union (∪) — Binary Operation</h3>
+    <p>
+        The Union operation combines all tuples from two relations and eliminates
+        duplicates. Both relations must be <strong>union-compatible</strong>
+        (same number of attributes with compatible domains).
+    </p>
+    <pre>
+Syntax:  R ∪ S
+Example: STUDENT_A ∪ STUDENT_B
+Result:  All rows from both tables with duplicates removed.
+    </pre>
+    <p>Equivalent SQL: <code>SELECT * FROM STUDENT_A UNION SELECT * FROM STUDENT_B;</code></p>
+
+    <h3>4. Set Difference (−) — Binary Operation</h3>
+    <p>
+        The Set Difference operation returns tuples that are in relation R but
+        not in relation S. Both relations must be union-compatible.
+    </p>
+    <pre>
+Syntax:  R − S
+Example: STUDENT_A − STUDENT_B
+Result:  Rows in STUDENT_A that are not in STUDENT_B.
+    </pre>
+    <p>Equivalent SQL: <code>SELECT * FROM STUDENT_A EXCEPT SELECT * FROM STUDENT_B;</code></p>
+
+    <h3>5. Cartesian Product (×) — Binary Operation</h3>
+    <p>
+        The Cartesian Product combines every tuple of one relation with every
+        tuple of another. If R has m tuples and S has n tuples, R × S has m × n tuples.
+    </p>
+    <pre>
+Syntax:  R × S
+Example: STUDENT × COURSE
+Result:  Every student paired with every course.
+    </pre>
+    <p>Equivalent SQL: <code>SELECT * FROM STUDENT, COURSE;</code></p>
+
+    <h3>6. Rename (ρ) — Unary Operation</h3>
+    <p>
+        The Rename operation assigns a new name to a relation or its attributes.
+        It is denoted by <strong>ρ (rho)</strong>.
+    </p>
+    <pre>
+Syntax:  ρ NewName (Relation)
+Example: ρ S (STUDENT)
+Result:  STUDENT relation renamed as S.
+    </pre>
+
+    <h2>Additional Operations</h2>
+
+    <h3>7. Natural Join (⋈)</h3>
+    <p>
+        Natural Join combines two relations based on all common attributes
+        (same name and domain) and eliminates duplicate columns.
+    </p>
+    <pre>
+Syntax:  R ⋈ S
+Example: STUDENT ⋈ ENROLLMENT
+Result:  Tuples from STUDENT and ENROLLMENT matched on common attribute StudentID.
+    </pre>
+    <p>Equivalent SQL: <code>SELECT * FROM STUDENT NATURAL JOIN ENROLLMENT;</code></p>
+
+    <h3>8. Set Intersection (∩)</h3>
+    <p>
+        Returns tuples that appear in both relations. Both must be union-compatible.
+    </p>
+    <pre>
+Syntax:  R ∩ S
+Note:    R ∩ S = R − (R − S)
+    </pre>
+
+    <h2>Example Relations</h2>
+    <pre style="background:#f4f4f4;padding:15px;border-radius:10px;">
+STUDENT Table:
+| StudentID | Name    | Age | DeptID |
+|-----------|---------|-----|--------|
+| S01       | Alice   | 21  | D01    |
+| S02       | Bob     | 23  | D02    |
+| S03       | Charlie | 20  | D01    |
+| S04       | Diana   | 22  | D03    |
+
+DEPT Table:
+| DeptID | DeptName    |
+|--------|-------------|
+| D01    | CSE         |
+| D02    | ECE         |
+| D03    | Mechanical  |
+
+Operations:
+σ Age > 21 (STUDENT)     → {Bob, Diana}
+π Name, Age (STUDENT)    → {Alice/21, Bob/23, Charlie/20, Diana/22}
+STUDENT ⋈ DEPT           → Joined on DeptID
+    </pre>
+
+    <h2>Relational Algebra vs SQL</h2>
+    <pre style="background:#f4f4f4;padding:15px;border-radius:10px;">
+  σ (Selection)         → WHERE clause
+  π (Projection)        → SELECT clause
+  ∪ (Union)             → UNION
+  − (Set Difference)    → EXCEPT / MINUS
+  × (Cartesian Product) → FROM R, S (cross join)
+  ⋈ (Natural Join)      → NATURAL JOIN / JOIN ON
+    </pre>
+
+    <h2>Applications of Relational Algebra</h2>
+    <ul>
+        <li>Basis for SQL query language design</li>
+        <li>Query optimization in DBMS engines</li>
+        <li>Formal database query specification</li>
+        <li>Database theory and research</li>
+        <li>Query equivalence checking</li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>
+        Relational Algebra provides a formal and mathematical foundation for
+        querying relational databases. Understanding these operations is essential
+        for writing efficient SQL queries, performing query optimization, and
+        designing database systems. Each relational algebra operation has a
+        direct correspondence to SQL clauses.
+    </p>
+
+</section>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li>
+        <li><a href=theory.html class="active">Theory</a></li>
+        <li><a href=quiz.html>Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li>
+        <li><a href=sim.html>Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li>
+        <li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo">
+        <img src="../logo.jpg" alt="Virtual Labs Logo" />
+      </div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">ER to Relational Mapping</h1>
+  </main>
+ <section class="theory-section">
+
+    <h1>Experiment 4: Convert an ER Diagram to Relational Schema</h1>
+
+    <h2>Introduction</h2>
+    <p>
+        After designing an Entity-Relationship (ER) diagram, the next step in
+        database design is to convert it into a Relational Schema — a set of
+        relational tables that can be implemented in a relational database
+        management system (RDBMS) such as MySQL, Oracle, or PostgreSQL.
+        This process is called <strong>ER to Relational Mapping</strong> and
+        follows a well-defined set of rules and steps.
+    </p>
+
+    <h2>Objectives</h2>
+    <ul>
+        <li>To understand the process of converting an ER diagram into a relational schema.</li>
+        <li>To learn how to map entities, attributes, and relationships to tables.</li>
+        <li>To understand the role of primary keys and foreign keys in relational mapping.</li>
+        <li>To apply mapping rules for different types of relationships (1:1, 1:N, M:N).</li>
+        <li>To handle weak entities and multivalued attributes in mapping.</li>
+    </ul>
+
+    <h2>Theory</h2>
+    <p>
+        ER to Relational Mapping follows a standard algorithm with seven steps.
+        Each step addresses a specific ER component and defines how it should
+        be represented as a relational table.
+    </p>
+
+    <h3>Step 1: Mapping of Regular (Strong) Entities</h3>
+    <p>
+        For each strong entity in the ER diagram, create a relational table.
+        The attributes of the entity become columns of the table. The key
+        attribute becomes the <strong>Primary Key (PK)</strong> of the table.
+    </p>
+    <pre>
+Entity: STUDENT(StudentID, Name, DOB, Phone)
+Table:  STUDENT(StudentID [PK], Name, DOB, Phone)
+    </pre>
+
+    <h3>Step 2: Mapping of Weak Entities</h3>
+    <p>
+        For each weak entity, create a table that includes its own attributes
+        plus the primary key of the owner (strong) entity as a <strong>Foreign Key (FK)</strong>.
+        The primary key of the weak entity table is a combination of its partial
+        key and the owner's primary key.
+    </p>
+    <pre>
+Weak Entity: DEPENDENT(DepName, Relationship) — owned by EMPLOYEE
+Table: DEPENDENT(DepName, EmpID [FK], Relationship)
+PK: (DepName, EmpID)
+    </pre>
+
+    <h3>Step 3: Mapping of Binary 1:1 Relationships</h3>
+    <p>
+        Identify the entities involved in the 1:1 relationship. Add the primary
+        key of one entity as a foreign key in the table of the other entity.
+        Prefer the entity with total participation.
+    </p>
+    <pre>
+EMPLOYEE manages DEPARTMENT (1:1)
+Add EmpID as FK in DEPARTMENT table:
+DEPARTMENT(DeptID [PK], DeptName, EmpID [FK])
+    </pre>
+
+    <h3>Step 4: Mapping of Binary 1:N Relationships</h3>
+    <p>
+        For a 1:N relationship, add the primary key of the entity on the "1" side
+        as a foreign key in the table of the entity on the "N" side.
+    </p>
+    <pre>
+DEPARTMENT has many EMPLOYEES (1:N)
+Add DeptID as FK in EMPLOYEE table:
+EMPLOYEE(EmpID [PK], Name, DeptID [FK])
+    </pre>
+
+    <h3>Step 5: Mapping of Binary M:N Relationships</h3>
+    <p>
+        For a many-to-many relationship, create a new <strong>relationship table</strong>
+        (also called a junction or bridge table). This table includes the primary
+        keys of both participating entities as foreign keys. Together they form
+        the composite primary key of the new table.
+    </p>
+    <pre>
+STUDENT enrolls in COURSE (M:N)
+New Table: ENROLLMENT(StudentID [FK], CourseID [FK], Grade)
+PK: (StudentID, CourseID)
+    </pre>
+
+    <h3>Step 6: Mapping of Multivalued Attributes</h3>
+    <p>
+        For each multivalued attribute, create a new table containing the
+        attribute and the primary key of the entity it belongs to as a foreign key.
+    </p>
+    <pre>
+EMPLOYEE has multiple Phone Numbers (multivalued)
+New Table: EMP_PHONE(EmpID [FK], PhoneNo)
+PK: (EmpID, PhoneNo)
+    </pre>
+
+    <h3>Step 7: Mapping of N-ary Relationships</h3>
+    <p>
+        For relationships involving three or more entities, create a new table
+        with foreign keys referencing all participating entities. The combination
+        of all foreign keys forms the primary key.
+    </p>
+
+    <h2>Summary of Mapping Rules</h2>
+    <pre style="background:#f4f4f4;padding:15px;border-radius:10px;">
+  Strong Entity      → New table with PK
+  Weak Entity        → New table with PK of owner as FK
+  1:1 Relationship   → Add PK of one entity as FK in other
+  1:N Relationship   → Add PK of "1" side as FK in "N" side table
+  M:N Relationship   → New junction table with both PKs as FKs
+  Multivalued Attr   → New table with entity PK as FK
+  N-ary Relationship → New table with all entity PKs as FKs
+    </pre>
+
+    <h2>Example: University ER to Relational Mapping</h2>
+    <p>Consider a University ER diagram with STUDENT, COURSE, and PROFESSOR.</p>
+    <pre>
+STUDENT(StudentID [PK], Name, DOB)
+COURSE(CourseID [PK], CourseName, Credits, ProfID [FK])
+PROFESSOR(ProfID [PK], Name, Department)
+ENROLLMENT(StudentID [FK], CourseID [FK], Grade)
+  PK: (StudentID, CourseID)
+    </pre>
+
+    <h2>Applications</h2>
+    <ul>
+        <li>Database Schema Design</li>
+        <li>Database Implementation in RDBMS</li>
+        <li>Software Engineering and System Analysis</li>
+        <li>Data Warehousing and Business Intelligence</li>
+        <li>Enterprise Application Development</li>
+    </ul>
+
+    <h2>Conclusion</h2>
+    <p>
+        ER to Relational Mapping is a critical bridge between conceptual design
+        and physical database implementation. By following the seven mapping steps,
+        any ER diagram can be systematically converted into a well-structured
+        relational schema ready for implementation in an RDBMS.
+    </p>
+
+</section>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+        <span class="close-btn" id="closeModal">&times;</span>
+      </div>
+      <ul class="modal-menu">
+        <li><a href=AO.html>Aim</a></li>
+        <li><a href=theory.html class="active">Theory</a></li>
+        <li><a href=quiz.html>Pretest</a></li>
+        <li><a href=pro.html>Procedure</a></li>
+        <li><a href=sim.html>Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href=ref.html>References</a></li>
+        <li><a href=feed2.html>Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Laboratory</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="menu-bar">
+      <div class="menu-icon" id="menuToggle">&#9776;</div>
+      <div class="logo"><img src="../logo.jpg" alt="Virtual Labs Logo" /></div>
+    </div>
+    <div class="orange-line"></div>
+    <h2 align="left" style="color:#4a90e2"><div class="section"><a href="#">Computer Science and Engineering</a> > <a href="../index.html">DBMS Laboratory</a> > <a href="../LOE.html">Experiments</a></div></h2>
+    <div class="grey-line"></div>
+  </header>
+  <main class="content">
+   <h1 align="center">SQL Query Laboratory - Pretest</h1>
+
+<p><strong>Q1. What does SQL stand for?</strong><br>
+<label><input type=radio name=q1 value=a> Structured Query Language</label><br>
+<label><input type=radio name=q1 value=b> Simple Query Language</label><br>
+<label><input type=radio name=q1 value=c> Standard Question Language</label><br>
+<label><input type=radio name=q1 value=d> Sequential Query Language</label><br></p>
+
+<p><strong>Q2. Which SQL command is used to retrieve data from a table?</strong><br>
+<label><input type=radio name=q2 value=a> SELECT</label><br>
+<label><input type=radio name=q2 value=b> INSERT</label><br>
+<label><input type=radio name=q2 value=c> UPDATE</label><br>
+<label><input type=radio name=q2 value=d> DELETE</label><br></p>
+
+<p><strong>Q3. Which clause is used to filter rows in a SELECT query?</strong><br>
+<label><input type=radio name=q3 value=a> WHERE</label><br>
+<label><input type=radio name=q3 value=b> HAVING</label><br>
+<label><input type=radio name=q3 value=c> GROUP BY</label><br>
+<label><input type=radio name=q3 value=d> ORDER BY</label><br></p>
+
+<p><strong>Q4. Which SQL category does the CREATE TABLE command belong to?</strong><br>
+<label><input type=radio name=q4 value=a> DDL</label><br>
+<label><input type=radio name=q4 value=b> DML</label><br>
+<label><input type=radio name=q4 value=c> DCL</label><br>
+<label><input type=radio name=q4 value=d> TCL</label><br></p>
+
+<p><strong>Q5. Which aggregate function returns the number of rows in a result set?</strong><br>
+<label><input type=radio name=q5 value=a> COUNT()</label><br>
+<label><input type=radio name=q5 value=b> SUM()</label><br>
+<label><input type=radio name=q5 value=c> AVG()</label><br>
+<label><input type=radio name=q5 value=d> MAX()</label><br></p>
+
+<button onclick="checkAnswersI()">Submit</button>
+<p id="result"></p>
+
+<script>
+function checkAnswersI() {
+    const correct = { q1:"a", q2:"a", q3:"a", q4:"a", q5:"a" };
+    let score = 0;
+    for (let key in correct) {
+        document.querySelectorAll(`input[name="${key}"]`).forEach(opt => {
+            opt.parentElement.style.color = "";
+            if (opt.checked) {
+                opt.parentElement.style.color = opt.value === correct[key] ? "green" : "red";
+                if (opt.value === correct[key]) score++;
+            }
+        });
+    }
+    document.getElementById("result").innerText = `${score} out of 5`;
+}
+</script>
+
+  </main>
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header"><img src="../logo.jpg" alt="Logo" class="modal-logo"/><span class="close-btn" id="closeModal">&times;</span></div>
+      <ul class="modal-menu">
+        <li><a href="AO.html">Aim</a></li>
+        <li><a href="theory.html">Theory</a></li>
+        <li><a href="quiz.html" class="active">Pretest</a></li>
+        <li><a href="pro.html">Procedure</a></li>
+        <li><a href="sim.html">Simulation</a></li>
+        <li><a href="postt.html">Posttest</a></li>
+        <li><a href="ref.html">References</a></li>
+        <li><a href="feed2.html">Feedback</a></li>
+      </ul>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

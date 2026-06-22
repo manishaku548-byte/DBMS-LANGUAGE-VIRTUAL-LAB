@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Functional Dependency Theory</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <div class="menu-bar">
+    <div class="menu-icon" id="menuToggle">&#9776;</div>
+    <div class="logo">
+      <img src="../logo.jpg" alt="Virtual Labs Logo" />
+    </div>
+  </div>
+
+  <div class="orange-line"></div>
+
+  <h2 align="left" style="color:#4a90e2">
+    <div class="section">
+      <a href="#">Computer Science and Engineering</a> >
+      <a href="../index.html">DBMS Laboratory</a> >
+      <a href="../LOE.html">Experiments</a>
+    </div>
+  </h2>
+
+  <div class="grey-line"></div>
+</header>
+
+<main class="content">
+  <h1 align="center">Experiment 9: Functional Dependency</h1>
+</main>
+
+<div class="section">
+
+<h2>Introduction</h2>
+<p>
+A functional dependency is a constraint between two sets of attributes in a relation. It
+describes a relationship where the value of one set of attributes uniquely determines the
+value of another set of attributes. Functional dependencies are fundamental to relational
+database design, key identification, and normalization.
+</p>
+
+<h2>Definition</h2>
+<p>
+A functional dependency, written as X &rarr; Y, means that attribute set X functionally
+determines attribute set Y. In other words, for any two tuples in the relation that have the
+same value of X, they must also have the same value of Y. Here, X is called the determinant
+and Y is called the dependent attribute set.
+</p>
+
+<h2>Types of Functional Dependencies</h2>
+<ul>
+  <li><b>Trivial Functional Dependency</b> &mdash; Y is a subset of X, e.g. {RollNo, Name} &rarr; RollNo.</li>
+  <li><b>Non-Trivial Functional Dependency</b> &mdash; Y is not a subset of X, e.g. RollNo &rarr; Name.</li>
+  <li><b>Partial Dependency</b> &mdash; A non-key attribute depends on only part of a composite candidate key.</li>
+  <li><b>Transitive Dependency</b> &mdash; A non-key attribute depends on another non-key attribute rather than directly on the key.</li>
+</ul>
+
+<h2>Armstrong's Axioms</h2>
+<p>
+Armstrong's Axioms are a set of inference rules used to derive all functional dependencies
+implied by a given set:
+</p>
+<ul>
+  <li><b>Reflexivity</b> &mdash; If Y is a subset of X, then X &rarr; Y.</li>
+  <li><b>Augmentation</b> &mdash; If X &rarr; Y, then XZ &rarr; YZ for any Z.</li>
+  <li><b>Transitivity</b> &mdash; If X &rarr; Y and Y &rarr; Z, then X &rarr; Z.</li>
+</ul>
+
+<h2>Closure of an Attribute Set</h2>
+<p>
+The closure of an attribute set X, denoted X<sup>+</sup>, is the set of all attributes that
+can be functionally determined from X using the given functional dependencies. Computing the
+closure is the standard technique used to test whether a particular functional dependency
+holds, and to identify candidate keys: if the closure of X contains all attributes of the
+relation, then X is a candidate key (or a superkey).
+</p>
+
+<h2>Applications</h2>
+<p>
+&bull; Identifying candidate keys and primary keys of a relation<br>
+&bull; Detecting partial and transitive dependencies during normalization<br>
+&bull; Verifying whether a relation satisfies 1NF, 2NF, 3NF, or BCNF<br>
+&bull; Minimizing redundancy in relational schema design
+</p>
+
+<h2>Conclusion</h2>
+<p>
+Functional dependencies describe how attributes within a relation relate to one another. They
+are the building blocks used to identify keys, detect anomalies, and guide the normalization
+of relational database schemas.
+</p>
+
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <img src="../logo.jpg" alt="Logo" class="modal-logo"/>
+      <span class="close-btn" id="closeModal">&times;</span>
+    </div>
+
+    <ul class="modal-menu">
+      <li><a href=AO.html>Aim</a></li>
+      <li><a href=theory.html class="active">Theory</a></li>
+      <li><a href=quiz.html>Pretest</a></li>
+      <li><a href=pro.html>Procedure</a></li>
+      <li><a href=sim.html>Simulation</a></li>
+      <li><a href="postt.html">Posttest</a></li>
+      <li><a href=ref.html>References</a></li>
+      <li><a href=feed2.html>Feedback</a></li>
+    </ul>
+  </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
